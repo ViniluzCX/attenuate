@@ -27,6 +27,18 @@ defmodule AttenuateWeb.Endpoint do
     only: AttenuateWeb.static_paths(),
     raise_on_missing_only: code_reloading?
 
+  # The dashboard has no asset build: the scripts of the dependencies are served
+  # as they ship, next to priv/static/assets.
+  plug Plug.Static,
+    at: "/assets/phoenix",
+    from: {:phoenix, "priv/static"},
+    only: ~w(phoenix.min.js)
+
+  plug Plug.Static,
+    at: "/assets/phoenix_live_view",
+    from: {:phoenix_live_view, "priv/static"},
+    only: ~w(phoenix_live_view.min.js)
+
   # Code reloading can be explicitly enabled under the
   # :code_reloader configuration of your endpoint.
   if code_reloading? do

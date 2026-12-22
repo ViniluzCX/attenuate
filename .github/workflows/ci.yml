@@ -92,11 +92,13 @@ jobs:
           key: mix-${{ runner.os }}-${{ hashFiles('mix.lock') }}
           restore-keys: mix-${{ runner.os }}-
 
-      - name: Gerar SECRET_KEY_BASE, ISSUER_SIGNING_SEED e ADMIN_API_KEY descartáveis
+      - name: Gerar SECRET_KEY_BASE, ISSUER_SIGNING_SEED, ADMIN_API_KEY e credenciais do painel descartáveis
         run: |
           echo "SECRET_KEY_BASE=$(openssl rand -base64 48)" >> "$GITHUB_ENV"
           echo "ISSUER_SIGNING_SEED=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
           echo "ADMIN_API_KEY=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+          echo "DASHBOARD_USERNAME=dashboard" >> "$GITHUB_ENV"
+          echo "DASHBOARD_PASSWORD=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
 
       - name: Dependências
         run: mix deps.get

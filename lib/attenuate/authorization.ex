@@ -17,7 +17,9 @@ defmodule Attenuate.Authorization do
   Every one of them denies.
   """
 
-  alias Attenuate.Authorization.{AuthorizeRequest, Request}
+  alias Attenuate.Authorization.{AuthorizationDecision, AuthorizeRequest, Request}
+  alias Attenuate.Authorization.{DecisionBroadcast, DecisionPage, ListAuthorizationDecisions}
+  alias Attenuate.Authorization.Queries.AuthorizationDecisionById
 
   @doc """
   Runs the pipeline over `params`, a map with string keys: `"token"`,
@@ -25,4 +27,16 @@ defmodule Attenuate.Authorization do
   """
   @spec authorize_request(map()) :: Request.t()
   defdelegate authorize_request(params), to: AuthorizeRequest, as: :call
+
+  @doc "A page of the recorded decisions. See `ListAuthorizationDecisions`."
+  @spec list_decisions(map()) :: DecisionPage.t()
+  defdelegate list_decisions(params), to: ListAuthorizationDecisions, as: :call
+
+  @doc "One recorded decision."
+  @spec decision(String.t()) :: AuthorizationDecision.t() | nil
+  defdelegate decision(id), to: AuthorizationDecisionById, as: :call
+
+  @doc "Sends the caller a message for each decision recorded from now on."
+  @spec subscribe_to_decisions() :: :ok | {:error, term()}
+  defdelegate subscribe_to_decisions(), to: DecisionBroadcast, as: :subscribe
 end

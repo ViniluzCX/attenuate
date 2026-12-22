@@ -14,6 +14,9 @@ config :attenuate, Attenuate.Repo,
 # A logical database of its own, apart from the development one.
 config :attenuate, :redis_url, "redis://localhost:6379/1"
 
+# How long the decision list waits between two live reloads.
+config :attenuate, :dashboard_refresh_cooldown_ms, 50
+
 # We don't run a server during test. If one is required,
 # you can enable the server option below.
 config :attenuate, AttenuateWeb.Endpoint,
