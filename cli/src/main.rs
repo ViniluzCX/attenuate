@@ -12,15 +12,12 @@ use std::process::ExitCode;
 
 use clap::{Parser, Subcommand};
 
+/// Attenuable capability tokens: keys, delegation and offline verification.
+///
+/// Exit codes: 0 success or accepted; 1 denied; 2 usage or read error, or
+/// unreadable token.
 #[derive(Parser)]
-#[command(
-    name = "attenuate",
-    version,
-    about = "Tokens de capacidade atenuáveis: chaves, delegação e verificação offline",
-    long_about = "Tokens de capacidade atenuáveis: chaves, delegação e verificação offline.\n\n\
-                  Códigos de saída: 0 sucesso ou aceito; 1 negado; 2 erro de uso, de leitura ou \
-                  token ilegível."
-)]
+#[command(name = "attenuate", version)]
 struct Cli {
     #[command(subcommand)]
     command: Command,
@@ -28,13 +25,13 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
-    #[command(about = "Gera uma chave Ed25519 e imprime o did:key dela")]
+    /// Generates an Ed25519 key and prints its did:key.
     Keygen(keygen::Args),
-    #[command(about = "Mostra os elos de um token, sem verificar assinaturas")]
+    /// Shows the links of a token, without verifying signatures.
     Inspect(inspect::Args),
-    #[command(about = "Cria um token derivado, com permissões iguais ou menores que as do pai")]
+    /// Creates a derived token, with permissions equal to or narrower than the parent's.
     Delegate(delegate::Args),
-    #[command(about = "Verifica a cadeia inteira contra um pedido")]
+    /// Verifies the whole chain against a request.
     Verify(verify::Args),
 }
 
@@ -62,6 +59,6 @@ fn main() -> ExitCode {
 }
 
 fn fail(message: &str, code: u8) -> ExitCode {
-    eprintln!("erro: {message}");
+    eprintln!("error: {message}");
     ExitCode::from(code)
 }

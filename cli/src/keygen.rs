@@ -7,18 +7,14 @@ use crate::{Failure, io};
 
 #[derive(clap::Args)]
 pub struct Args {
-    #[arg(
-        help = "Arquivo novo onde gravar a chave privada. Nunca é sobrescrito",
-        long,
-        value_name = "ARQUIVO"
-    )]
+    /// New file to write the private key to. Never overwritten.
+    #[arg(long, value_name = "FILE")]
     out: PathBuf,
 }
 
 pub fn run(args: Args) -> Result<ExitCode, Failure> {
     let mut seed = [0u8; 32];
-    getrandom::fill(&mut seed)
-        .map_err(|e| io::invalid(format!("sem fonte de aleatoriedade: {e}")))?;
+    getrandom::fill(&mut seed).map_err(|e| io::invalid(format!("no source of randomness: {e}")))?;
 
     io::create_key_file(&args.out, &seed)?;
     let public_key = SigningKey::from_bytes(&seed).verifying_key();

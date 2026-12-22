@@ -19,7 +19,7 @@ pub fn read_token(source: &str) -> Result<String, Failure> {
         io::stdin()
             .take(MAX_TOKEN_BYTES as u64 + 1024)
             .read_to_string(&mut token)
-            .map_err(|e| invalid(format!("não foi possível ler o stdin: {e}")))?;
+            .map_err(|e| invalid(format!("could not read stdin: {e}")))?;
         token
     } else {
         read_file(Path::new(source))?
@@ -28,13 +28,12 @@ pub fn read_token(source: &str) -> Result<String, Failure> {
 }
 
 pub fn read_file(path: &Path) -> Result<String, Failure> {
-    fs::read_to_string(path)
-        .map_err(|e| invalid(format!("não foi possível ler {}: {e}", path.display())))
+    fs::read_to_string(path).map_err(|e| invalid(format!("could not read {}: {e}", path.display())))
 }
 
 pub fn write_file(path: &Path, contents: &str) -> Result<(), Failure> {
     fs::write(path, contents)
-        .map_err(|e| invalid(format!("não foi possível gravar {}: {e}", path.display())))
+        .map_err(|e| invalid(format!("could not write {}: {e}", path.display())))
 }
 
 /// The key file holds the Ed25519 seed as 64 hexadecimal digits.
@@ -43,7 +42,7 @@ pub fn read_key(path: &Path) -> Result<SigningKey, Failure> {
         .map(|seed| SigningKey::from_bytes(&seed))
         .ok_or_else(|| {
             invalid(format!(
-                "{} não é uma chave: esperados 64 dígitos hexadecimais",
+                "{} is not a key: expected 64 hexadecimal digits",
                 path.display()
             ))
         })
@@ -60,17 +59,17 @@ pub fn create_key_file(path: &Path, seed: &[u8; 32]) -> Result<(), Failure> {
     options
         .open(path)
         .and_then(|mut file| writeln!(file, "{hex}"))
-        .map_err(|e| invalid(format!("não foi possível criar {}: {e}", path.display())))
+        .map_err(|e| invalid(format!("could not create {}: {e}", path.display())))
 }
 
 pub fn print(line: &str) -> Result<(), Failure> {
     writeln!(io::stdout(), "{line}")
-        .map_err(|e| invalid(format!("não foi possível escrever a saída: {e}")))
+        .map_err(|e| invalid(format!("could not write the output: {e}")))
 }
 
 pub fn print_json(value: &Value) -> Result<(), Failure> {
     serde_json::to_string_pretty(value)
-        .map_err(|e| invalid(format!("não foi possível formatar a saída: {e}")))
+        .map_err(|e| invalid(format!("could not format the output: {e}")))
         .and_then(|text| print(&text))
 }
 
@@ -80,7 +79,7 @@ pub fn now() -> Result<i64, Failure> {
         .duration_since(UNIX_EPOCH)
         .ok()
         .and_then(|elapsed| i64::try_from(elapsed.as_secs()).ok())
-        .ok_or_else(|| invalid("relógio do sistema inválido".to_owned()))
+        .ok_or_else(|| invalid("invalid system clock".to_owned()))
 }
 
 pub fn invalid(message: String) -> Failure {

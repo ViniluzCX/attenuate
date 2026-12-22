@@ -8,48 +8,32 @@ use crate::{Failure, io};
 
 #[derive(clap::Args)]
 pub struct Args {
-    #[arg(
-        help = "Arquivo com o token folha, ou `-` para ler do stdin",
-        long,
-        value_name = "ARQUIVO"
-    )]
+    /// File with the leaf token, or `-` to read it from stdin.
+    #[arg(long, value_name = "FILE")]
     token: String,
 
-    #[arg(
-        help = "did:key aceito como emissor da raiz. Pode ser repetido",
-        long = "trusted-issuer",
-        value_name = "DID",
-        required = true
-    )]
+    /// did:key accepted as the root issuer. May be repeated.
+    #[arg(long = "trusted-issuer", value_name = "DID", required = true)]
     trusted_issuers: Vec<String>,
 
-    #[arg(help = "Recurso pedido", long = "with", value_name = "URI")]
+    /// Requested resource.
+    #[arg(long = "with", value_name = "URI")]
     resource: String,
 
-    #[arg(help = "Ação pedida", long = "can", value_name = "AÇÃO")]
+    /// Requested action.
+    #[arg(long = "can", value_name = "ACTION")]
     action: String,
 
-    #[arg(
-        help = "Contexto do pedido: objeto JSON plano",
-        long,
-        value_name = "JSON",
-        default_value = "{}"
-    )]
+    /// Request context: a flat JSON object.
+    #[arg(long, value_name = "JSON", default_value = "{}")]
     context: String,
 
-    #[arg(
-        help = "`jti` revogado. Pode ser repetido",
-        long = "revoked",
-        value_name = "JTI",
-        allow_hyphen_values = true
-    )]
+    /// Revoked `jti`. May be repeated.
+    #[arg(long = "revoked", value_name = "JTI", allow_hyphen_values = true)]
     revoked_jtis: Vec<String>,
 
-    #[arg(
-        help = "Horário da verificação, em segundos Unix. Padrão: agora",
-        long,
-        value_name = "UNIX"
-    )]
+    /// Verification time, in Unix seconds. Default: now.
+    #[arg(long, value_name = "UNIX")]
     time: Option<i64>,
 }
 
@@ -95,7 +79,7 @@ pub fn run(args: Args) -> Result<ExitCode, Failure> {
 fn parse_context(text: &str) -> Result<Context, Failure> {
     let Some(Json::Object(members)) = strict_json::decode(text.as_bytes()) else {
         return Err(io::invalid(
-            "--context: esperado um objeto JSON estrito (só inteiros, sem chave repetida)"
+            "--context: expected a strict JSON object (integers only, no duplicate keys)"
                 .to_owned(),
         ));
     };

@@ -7,17 +7,14 @@ use crate::{Failure, io};
 
 #[derive(clap::Args)]
 pub struct Args {
-    #[arg(
-        help = "Arquivo com o token, ou `-` para ler do stdin",
-        long,
-        value_name = "ARQUIVO"
-    )]
+    /// File with the token, or `-` to read it from stdin.
+    #[arg(long, value_name = "FILE")]
     token: String,
 }
 
 pub fn run(args: Args) -> Result<ExitCode, Failure> {
     let links = parse(&io::read_token(&args.token)?)
-        .map_err(|d| io::invalid(format!("token ilegível: {}", d.as_str())))?;
+        .map_err(|d| io::invalid(format!("unreadable token: {}", d.as_str())))?;
 
     io::print_json(&json!({
         "signatures_verified": false,

@@ -12,79 +12,57 @@ use crate::{Failure, io};
 #[derive(clap::Args)]
 #[command(group(clap::ArgGroup::new("validity").required(true).args(["ttl", "exp"])))]
 pub struct Args {
-    #[arg(
-        help = "Arquivo com o token pai, ou `-` para ler do stdin",
-        long,
-        value_name = "ARQUIVO"
-    )]
+    /// File with the parent token, or `-` to read it from stdin.
+    #[arg(long, value_name = "FILE")]
     token: String,
 
-    #[arg(
-        help = "Chave de quem delega. Precisa ser a do `aud` do token pai",
-        long,
-        value_name = "ARQUIVO"
-    )]
+    /// Key of the delegator. Must be the one of the parent token's `aud`.
+    #[arg(long, value_name = "FILE")]
     key: PathBuf,
 
-    #[arg(help = "did:key de quem recebe", long, value_name = "DID")]
+    /// did:key of the receiver.
+    #[arg(long, value_name = "DID")]
     audience: String,
 
-    #[arg(help = "Duração a partir do `nbf`: 30s, 15m, 1h ou 7d", long, value_name = "DURAÇÃO", value_parser = parse_duration)]
+    /// Lifetime counted from `nbf`: 30s, 15m, 1h or 7d.
+    #[arg(long, value_name = "DURATION", value_parser = parse_duration)]
     ttl: Option<i64>,
 
-    #[arg(
-        help = "Instante em que o token deixa de valer, em segundos Unix",
-        long,
-        value_name = "UNIX"
-    )]
+    /// Instant at which the token stops being valid, in Unix seconds.
+    #[arg(long, value_name = "UNIX")]
     exp: Option<i64>,
 
-    #[arg(
-        help = "Início da validade. Padrão: o maior entre agora e o `nbf` do pai",
-        long,
-        value_name = "UNIX"
-    )]
+    /// Start of validity. Default: the later of now and the parent's `nbf`.
+    #[arg(long, value_name = "UNIX")]
     nbf: Option<i64>,
 
-    #[arg(
-        help = "Recurso. Padrão: o da capacidade do pai",
-        long = "with",
-        value_name = "URI"
-    )]
+    /// Resource. Default: that of the parent capability.
+    #[arg(long = "with", value_name = "URI")]
     resource: Option<String>,
 
-    #[arg(
-        help = "Ação. Padrão: a da capacidade do pai",
-        long = "can",
-        value_name = "AÇÃO"
-    )]
+    /// Action. Default: that of the parent capability.
+    #[arg(long = "can", value_name = "ACTION")]
     action: Option<String>,
 
-    #[arg(
-        help = "Restrição, com o valor em JSON (strings entre aspas: '\"t-42\"'). Pode ser repetida. Substitui a herdada de mesmo campo e operador; as demais são acrescentadas",
-        long = "caveat",
+    /// Caveat, with the value in JSON (strings in quotes: '"t-42"'). May be repeated. It replaces the inherited one with the same field and operator; the others are added.
+    #[arg(long = "caveat",
         num_args = 3,
-        value_names = ["CAMPO", "OP", "VALOR"],
+        value_names = ["FIELD", "OP", "VALUE"],
         action = clap::ArgAction::Append,
         allow_hyphen_values = true
     )]
     caveats: Vec<String>,
 
-    #[arg(
-        help = "Qual capacidade do pai usar como base, contando de 0",
-        long,
-        value_name = "N"
-    )]
+    /// Which parent capability to start from, counting from 0.
+    #[arg(long, value_name = "N")]
     from: Option<usize>,
 
-    #[arg(help = "Arquivo com o array `att` completo do filho, sem herança automática", long, value_name = "ARQUIVO", conflicts_with_all = ["resource", "action", "caveats", "from"])]
+    /// File with the child's complete `att` array, with no automatic inheritance.
+    #[arg(long, value_name = "FILE", conflicts_with_all = ["resource", "action", "caveats", "from"])]
     att: Option<PathBuf>,
 
-    #[arg(
-        help = "Onde gravar o token. Padrão: stdout",
-        long,
-        value_name = "ARQUIVO"
-    )]
+    /// Where to write the token. Default: stdout.
+    #[arg(long, value_name = "FILE")]
     out: Option<PathBuf>,
 }
 
@@ -92,10 +70,10 @@ pub struct Args {
 pub fn run(args: Args) -> Result<ExitCode, Failure> {
     let parent_token = io::read_token(&args.token)?;
     let links = parse(&parent_token)
-        .map_err(|d| io::invalid(format!("token pai ilegível: {}", d.as_str())))?;
+        .map_err(|d| io::invalid(format!("unreadable parent token: {}", d.as_str())))?;
     let parent = links
         .last()
-        .ok_or_else(|| io::invalid("token pai sem elos".to_owned()))?;
+        .ok_or_else(|| io::invalid("parent token has no links".to_owned()))?;
     let delegator = io::read_key(&args.key)?;
 
     let capabilities = match &args.att {
@@ -111,7 +89,7 @@ pub fn run(args: Args) -> Result<ExitCode, Failure> {
     let expires_at = args
         .exp
         .or_else(|| args.ttl.and_then(|ttl| not_before.checked_add(ttl)))
-        .ok_or_else(|| io::invalid("validade fora do intervalo".to_owned()))?;
+        .ok_or_else(|| io::invalid("validity out of range".to_owned()))?;
 
     let grant = Grant {
         audience: args.audience,
@@ -137,14 +115,14 @@ fn derive_capability(parent: &Link, args: &Args) -> Result<Capability, Failure> 
     let base = match (args.from, parent.capabilities.as_slice()) {
         (Some(n), capabilities) => capabilities.get(n).ok_or_else(|| {
             io::invalid(format!(
-                "--from {n}: o pai tem {} capacidade(s)",
+                "--from {n}: the parent has {} capability(ies)",
                 capabilities.len()
             ))
         })?,
         (None, [only]) => only,
         (None, capabilities) => {
             return Err(io::invalid(format!(
-                "o pai tem {} capacidades: escolha uma com --from",
+                "the parent has {} capabilities: choose one with --from",
                 capabilities.len()
             )));
         }
@@ -185,7 +163,7 @@ fn derive_capability(parent: &Link, args: &Args) -> Result<Capability, Failure> 
 fn caveat_json(field: &str, op: &str, value: &str) -> Result<Json, Failure> {
     let value = strict_json::decode(value.as_bytes()).ok_or_else(|| {
         io::invalid(format!(
-            "--caveat {field} {op}: `{value}` não é JSON aceito (strings entre aspas, só inteiros)"
+            "--caveat {field} {op}: `{value}` is not accepted JSON (strings in quotes, integers only)"
         ))
     })?;
 
@@ -203,7 +181,7 @@ fn read_capabilities(path: &Path) -> Result<Vec<Capability>, Failure> {
             items.iter().map(parse_capability).collect()
         }
         _ => Err(io::invalid(format!(
-            "{}: esperado um array `att` não vazio, em JSON estrito",
+            "{}: expected a non-empty `att` array, in strict JSON",
             path.display()
         ))),
     }
@@ -211,14 +189,14 @@ fn read_capabilities(path: &Path) -> Result<Vec<Capability>, Failure> {
 
 fn parse_capability(value: &Json) -> Result<Capability, Failure> {
     Capability::from_json(value)
-        .map_err(|d| io::invalid(format!("capacidade inválida: {}", d.as_str())))
+        .map_err(|d| io::invalid(format!("invalid capability: {}", d.as_str())))
 }
 
 fn explain(error: IssueError, parent: &Link, delegator: &SigningKey) -> Failure {
     let denial_reason = match error {
         IssueError::Denied(denial_reason) => denial_reason,
         IssueError::RandomnessUnavailable => {
-            return io::invalid("sem fonte de aleatoriedade".to_owned());
+            return io::invalid("no source of randomness".to_owned());
         }
     };
     let code = denial_reason.as_str();
@@ -226,14 +204,14 @@ fn explain(error: IssueError, parent: &Link, delegator: &SigningKey) -> Failure 
 
     match denial_reason {
         DenialReason::IssuerAudienceMismatch if parent.audience != did => Failure::Denied(format!(
-            "{code}: a chave de --key é {did}, mas o token pai foi emitido para {}",
+            "{code}: the --key key is {did}, but the parent token was issued to {}",
             parent.audience
         )),
         // The proposed link would not pass strict parsing.
         DenialReason::MalformedToken => io::invalid(format!(
-            "{code}: confira --audience, a validade (nbf ≤ exp) e o tamanho do token"
+            "{code}: check --audience, the validity (nbf ≤ exp) and the token size"
         )),
-        _ => Failure::Denied(format!("{code}: delegação recusada")),
+        _ => Failure::Denied(format!("{code}: delegation refused")),
     }
 }
 
@@ -246,7 +224,7 @@ fn parse_duration(text: &str) -> Result<i64, String> {
             let amount: i64 = text.strip_suffix(*unit)?.parse().ok()?;
             amount.checked_mul(*seconds).filter(|total| *total > 0)
         })
-        .ok_or_else(|| "use um número positivo seguido de s, m, h ou d".to_owned())
+        .ok_or_else(|| "use a positive number followed by s, m, h or d".to_owned())
 }
 
 fn object<const N: usize>(members: [(&str, Json); N]) -> Json {
