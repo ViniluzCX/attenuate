@@ -39,6 +39,8 @@ Exactly these three fields, all required:
 
 In v1 only `did:key` with Ed25519 exists. The public key that verifies a link is the one contained in that link's own `iss` (multicodec `0xED 0x01` + 32 bytes, in base58btc with the `z` prefix). So a link delegated offline is verified without any database lookup. Key rotation is not part of v1: changing an issuer's key means changing the DID.
 
+**Strict Ed25519 verification.** A verifier MUST reject, as `invalid_signature`: a public key or a signature point `R` of small order, a scalar `S` that is not reduced, and a public key that is not a valid point of the curve. Lax verification accepts signatures that anyone can forge for a small-order key.
+
 ## 4. Claims
 
 All required.
@@ -94,7 +96,7 @@ The action of a request is concrete: it has no `*`.
 
 - `field`: a non-empty string, a name chosen by the application. The spec reserves no name.
 - `op`: one of the operators below. Any other value is `unknown_operator`.
-- `value`: the comparison value, with the type required by the operator. A wrong type, `null`, an object, or a value outside the integer range is `malformed_caveat`.
+- `value`: the comparison value, with the type required by the operator. A wrong type, `null` or an object is `malformed_caveat`.
 
 The caveat is evaluated against the **request context**: a flat JSON object, `{ "<field>": value }`, supplied by the application. The lookup is by the exact name of the `field`. Numbers in the context must also be integers.
 
@@ -169,7 +171,7 @@ When more than one capability of the parent covers `c`, one passing is enough. I
 The checks run in order and **stop at the first failure**. When a check walks the links, it goes from the root (0) to the leaf and stops at the first link that fails.
 
 1. **Structure.** Unnests the chain without verifying signatures: three parts per JWS, canonical base64url, strict JSON, duplicate keys, unknown or missing fields, formats of `iss`, `aud`, `jti`, `nbf`, `exp`, `with`, `can`, integer numbers, the format of the caveats and known operators. Failures: `malformed_token`, `unknown_operator`, `malformed_caveat`, `chain_too_deep`. The depth is checked while unnesting, before any cryptography. The signature part MAY be empty at this step; it is checked at step 2.
-2. **Header and signature, per link.** First `alg`, `typ` and `kid` (`invalid_header`), then the Ed25519 signature with the key contained in that link's `iss` (`invalid_signature`).
+2. **Header and signature, per link.** First `alg`, `typ` and `kid` (`invalid_header`), then the Ed25519 signature, verified strictly (section 3), with the key contained in that link's `iss` (`invalid_signature`).
 3. **Origin of the links.** First the root's `iss` must be in `trusted_root_issuers` (`untrusted_root_issuer`). Then, for each link `i ≥ 1`, the `iss` of link `i` must equal the `aud` of link `i − 1` (`issuer_audience_mismatch`).
 4. **Attenuation, per pair of links** (section 7): `capability_widened`, `caveat_removed`, `caveat_widened`, `exp_exceeds_parent`, `nbf_before_parent`.
 5. **Validity, per link.** `nbf ≤ verification_time < exp`. Before `nbf`: `token_not_yet_valid`. At or after `exp`: `token_expired`. **It applies to every link in the chain**, not only the leaf.

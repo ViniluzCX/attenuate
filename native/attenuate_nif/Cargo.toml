@@ -1,0 +1,16 @@
+[package]
+name = "attenuate_nif"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "attenuate_nif"
+crate-type = ["cdylib"]
+
+[dependencies]
+attenuate_core = { path = "../../crates/attenuate_core" }
+rustler = "0.38"

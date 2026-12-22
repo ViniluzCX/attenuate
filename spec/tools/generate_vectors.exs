@@ -676,7 +676,7 @@ defmodule Gen do
     emit(dir, "denied-token-expired-payment", %{
       domain: "payment",
       description: "The last link's exp is 60 seconds before verification_time.",
-      token: leaf(chain([pay_root, child("alice", "bob", "pay-l1", pay_child_caps, nbf: @now - 7200, exp: @now - 60)])),
+      token: leaf(chain([pay_root, child("alice", "bob", "pay-l1", pay_child_caps, nbf: @now - 1800, exp: @now - 60)])),
       request: pay_req_ok,
       result: :denied,
       reason: "token_expired",
@@ -688,7 +688,7 @@ defmodule Gen do
     t =
       chain([
         api_root,
-        child("alice", "bob", "api-l1", [api_child_cap()], nbf: @now - 7200, exp: @now - 60),
+        child("alice", "bob", "api-l1", [api_child_cap()], nbf: @now - 1800, exp: @now - 60),
         child("bob", "carol", "api-l2", [api_child_cap()], nbf: @now - 600, exp: @now - 120)
       ])
 
@@ -873,6 +873,23 @@ defmodule Gen do
       "The caveat uses lte with a string value (\"20000\"). lte requires an integer.",
       leaf_with.(claims: caveats_with.(cv_pairs("amount_cents", "lte", "20000"))),
       "malformed_caveat"
+    )
+
+    emit_format.(
+      "denied-negative-zero-caveat-value-payment",
+      "The last link adds a caveat with value -0, correctly signed. The literal -0 is not allowed; an " <>
+        "implementation that read it as 0 would accept this request.",
+      leaf_with.(
+        claims:
+          cap_with.(
+            cap_pairs(@pix, "transfer", [
+              cv("amount_cents", "lte", 20_000),
+              cv("recipient_key", "in", ["shop@example.com"]),
+              cv("amount_cents", "gte", {:raw, "-0"})
+            ])
+          )
+      ),
+      "malformed_token"
     )
 
     # Unknown operator.
