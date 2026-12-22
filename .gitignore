@@ -13,3 +13,8 @@ attenuate-*.tar
 /target/
 /priv/native/
 .elixir_ls/
+
+# Local secrets
+.env
+.env.*
+!.env.example

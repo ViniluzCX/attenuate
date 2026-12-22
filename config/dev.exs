@@ -1,9 +1,10 @@
 import Config
 
 # Configure your database
+#
+# The database credentials and the endpoint's secret_key_base are not set here:
+# config/runtime.exs reads them from the environment and the .env file.
 config :attenuate, Attenuate.Repo,
-  username: "postgres",
-  password: "postgres",
   hostname: "localhost",
   database: "attenuate_dev",
   stacktrace: true,
@@ -23,7 +24,6 @@ config :attenuate, AttenuateWeb.Endpoint,
   check_origin: false,
   code_reloader: true,
   debug_errors: true,
-  secret_key_base: "BNkBPQ1WDk1crmFUOdBTFRohxYKr1cKIj7VBvVGy/r9Ewh3fgDIvAHixu5QVjn2e",
   watchers: []
 
 # ## SSL Support

@@ -23,6 +23,40 @@ end
 config :attenuate, AttenuateWeb.Endpoint,
   http: [port: String.to_integer(System.get_env("PORT", "4000"))]
 
+# In development and test, secrets come from the environment, completed by the
+# .env file (see .env.example). Variables already set take precedence.
+if config_env() in [:dev, :test] do
+  env_file = Path.expand("../.env", __DIR__)
+
+  if File.exists?(env_file) do
+    env_file
+    |> File.read!()
+    |> String.split("\n")
+    |> Enum.map(&String.trim/1)
+    |> Enum.reject(&(&1 == "" or String.starts_with?(&1, "#")))
+    |> Enum.map(&String.split(&1, "=", parts: 2))
+    |> Enum.each(fn
+      [variable, value] when value != "" ->
+        System.get_env(variable) || System.put_env(variable, value)
+
+      [variable | _] ->
+        # The line is not printed in full: it may hold a secret.
+        raise "no value for #{String.slice(variable, 0, 30)} in .env"
+    end)
+  end
+
+  fetch_secret = fn variable ->
+    System.get_env(variable) ||
+      raise "environment variable #{variable} is missing. Copy .env.example to .env and fill it."
+  end
+
+  config :attenuate, Attenuate.Repo,
+    username: fetch_secret.("POSTGRES_USER"),
+    password: fetch_secret.("POSTGRES_PASSWORD")
+
+  config :attenuate, AttenuateWeb.Endpoint, secret_key_base: fetch_secret.("SECRET_KEY_BASE")
+end
+
 if config_env() == :prod do
   database_url =
     System.get_env("DATABASE_URL") ||
@@ -42,10 +76,8 @@ if config_env() == :prod do
     socket_options: maybe_ipv6
 
   # The secret key base is used to sign/encrypt cookies and other secrets.
-  # A default value is used in config/dev.exs and config/test.exs but you
-  # want to use a different value for prod and you most likely don't want
-  # to check this value into version control, so we use an environment
-  # variable instead.
+  # It is never checked into version control: every environment reads it from
+  # an environment variable, and prod must use its own value.
   secret_key_base =
     System.get_env("SECRET_KEY_BASE") ||
       raise """
