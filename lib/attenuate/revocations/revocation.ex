@@ -1,8 +1,10 @@
 defmodule Attenuate.Revocations.Revocation do
   @moduledoc """
-  A revocation going through the pipeline of `Attenuate.Revocations.revoke/1`. A
+  A revocation going through the pipeline of `Attenuate.Revocations.Revoke`. A
   step that fails marks it as `halted?` with the `revocation_error`.
   """
+
+  require Logger
 
   @type t :: %__MODULE__{}
 
@@ -21,4 +23,15 @@ defmodule Attenuate.Revocations.Revocation do
     revocation_error: nil,
     halted?: false
   ]
+
+  @spec halt(t(), atom()) :: t()
+  def halt(revocation, revocation_error),
+    do: %{revocation | revocation_error: revocation_error, halted?: true}
+
+  @doc "Halts for a failure of Postgres, which is logged."
+  @spec store_unavailable(t(), Exception.t()) :: t()
+  def store_unavailable(revocation, error) do
+    Logger.error("revocation not recorded: #{Exception.message(error)}")
+    halt(revocation, :store_unavailable)
+  end
 end
