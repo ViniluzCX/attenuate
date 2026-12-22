@@ -15,9 +15,20 @@ defmodule Attenuate.Native do
 
   @type capability :: %{with: String.t(), can: String.t(), caveats: [map()]}
 
+  @typedoc "A link below the root, whose signature was verified."
+  @type delegation_link :: %{
+          jti: String.t(),
+          parent_jti: String.t(),
+          issuer_did: String.t(),
+          audience_did: String.t(),
+          capabilities: [capability()],
+          exp: integer()
+        }
+
   @type decision ::
-          {:accepted, capability()}
-          | {:denied, denial_reason :: atom(), failed_link_index :: non_neg_integer() | nil}
+          {:accepted, capability(), [delegation_link()]}
+          | {:denied, denial_reason :: atom(), failed_link_index :: non_neg_integer() | nil,
+             [delegation_link()]}
           | {:error, :invalid_argument | :internal_failure}
 
   @doc """
@@ -56,6 +67,10 @@ defmodule Attenuate.Native do
   @doc """
   Verifies `token` against `request`, in the order of section 9.2 of
   `spec/token-format.md`. `verification_time` is in Unix seconds.
+
+  The delegation links come from the root down, and only once the chain is
+  authentic: every signature valid, a trusted root and each issuer the audience
+  of its parent. A denial for a later reason still returns them.
   """
   @spec verify_chain(binary(), request(), [String.t()], [String.t()], integer()) :: decision()
   def verify_chain(_token, _request, _trusted_root_issuers, _revoked_jtis, _verification_time),

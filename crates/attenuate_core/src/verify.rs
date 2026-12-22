@@ -25,14 +25,39 @@ pub fn verify(
     revoked_jtis: &[String],
     verification_time: i64,
 ) -> Decision {
-    run(
+    verify_with_chain(
         token,
         request,
         trusted_root_issuers,
         revoked_jtis,
         verification_time,
     )
-    .map_or_else(
+    .0
+}
+
+/// Like [`verify`], with the chain once it is authentic: every signature valid,
+/// a trusted root and each issuer the audience of its parent. Empty otherwise.
+///
+/// An authentic chain is returned even when the request is denied, so its links
+/// may widen their parents, be expired or be revoked.
+pub fn verify_with_chain(
+    token: &str,
+    request: &Request,
+    trusted_root_issuers: &[String],
+    revoked_jtis: &[String],
+    verification_time: i64,
+) -> (Decision, Vec<Link>) {
+    match authenticate(token, trusted_root_issuers) {
+        Ok(links) => {
+            let outcome = check_restrictions(&links, request, revoked_jtis, verification_time);
+            (decision(outcome), links)
+        }
+        Err(denial) => (decision(Err(denial)), Vec::new()),
+    }
+}
+
+fn decision(outcome: Result<Capability, Denial>) -> Decision {
+    outcome.map_or_else(
         |(denial_reason, failed_link_index)| Decision::Denied {
             denial_reason,
             failed_link_index,
@@ -41,18 +66,13 @@ pub fn verify(
     )
 }
 
-fn run(
-    token: &str,
-    request: &Request,
-    trusted_root_issuers: &[String],
-    revoked_jtis: &[String],
-    verification_time: i64,
-) -> Result<Capability, Denial> {
+/// Steps 1 to 3: who signed each link.
+fn authenticate(token: &str, trusted_root_issuers: &[String]) -> Result<Vec<Link>, Denial> {
     let links = parse(token).map_err(|d| (d, None))?;
 
     check_signatures(&links)?;
 
-    let (Some(root), Some(leaf)) = (links.first(), links.last()) else {
+    let Some(root) = links.first() else {
         return Err((DenialReason::MalformedToken, None));
     };
     if !trusted_root_issuers.contains(&root.issuer) {
@@ -60,9 +80,23 @@ fn run(
     }
 
     check_issuers(&links)?;
-    check_links(&links)?;
+    Ok(links)
+}
 
-    each_link(&links, |link| {
+/// Steps 4 to 7: what the authentic chain allows now.
+fn check_restrictions(
+    links: &[Link],
+    request: &Request,
+    revoked_jtis: &[String],
+    verification_time: i64,
+) -> Result<Capability, Denial> {
+    let Some(leaf) = links.last() else {
+        return Err((DenialReason::MalformedToken, None));
+    };
+
+    check_links(links)?;
+
+    each_link(links, |link| {
         if verification_time < link.not_before {
             Err(DenialReason::TokenNotYetValid)
         } else if verification_time >= link.expires_at {
@@ -72,7 +106,7 @@ fn run(
         }
     })?;
 
-    each_link(&links, |link| {
+    each_link(links, |link| {
         if revoked_jtis.contains(&link.token_id) {
             Err(DenialReason::TokenRevoked)
         } else {

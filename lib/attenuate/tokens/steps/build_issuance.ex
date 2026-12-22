@@ -6,9 +6,11 @@ defmodule Attenuate.Tokens.Steps.BuildIssuance do
   @spec call(map()) :: Issuance.t()
   def call(params) do
     params
-    |> Input.cast_params()
+    |> cast_issuance_params()
     |> build_issuance()
   end
+
+  defp cast_issuance_params(params), do: Input.cast_params(params)
 
   # One reading of the clock serves the default `not_before` and the check.
   defp build_issuance({:ok, input}) do

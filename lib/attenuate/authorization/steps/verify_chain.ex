@@ -34,11 +34,23 @@ defmodule Attenuate.Authorization.Steps.VerifyChain do
       request.verification_time
     )
     |> case do
-      {:accepted, capability} ->
-        %{request | authorization_result: :accepted, granted_capability: capability}
+      {:accepted, capability, delegation_links} ->
+        %{
+          request
+          | authorization_result: :accepted,
+            granted_capability: capability,
+            verified_delegation_links: delegation_links
+        }
 
-      {:denied, denial_reason, failed_link_index} ->
-        Request.deny(%{request | failed_link_index: failed_link_index}, denial_reason)
+      {:denied, denial_reason, failed_link_index, delegation_links} ->
+        Request.deny(
+          %{
+            request
+            | failed_link_index: failed_link_index,
+              verified_delegation_links: delegation_links
+          },
+          denial_reason
+        )
 
       {:error, _} ->
         Request.deny(request, :verification_failed)

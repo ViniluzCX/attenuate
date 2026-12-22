@@ -11,9 +11,11 @@ defmodule Attenuate.Revocations.RevokedAmong do
 
   def call(jtis) do
     jtis
-    |> Cache.get_many()
+    |> read_cached_revocations()
     |> complete_from_postgres(jtis)
   end
+
+  defp read_cached_revocations(jtis), do: Cache.get_many(jtis)
 
   # The cache answered: only its misses are left to confirm. It did not: every
   # link has to be looked up.

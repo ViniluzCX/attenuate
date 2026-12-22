@@ -4,7 +4,7 @@ mod support;
 
 use attenuate_core::{
     Capability, Caveat, Condition, Decision, DenialReason, IssueError, delegate, did_key,
-    issue_root, parse, verify,
+    issue_root, parse, verify, verify_with_chain,
 };
 use support::*;
 
@@ -104,4 +104,52 @@ fn a_small_order_key_cannot_sign() {
             failed_link_index: Some(1),
         }
     );
+}
+
+#[test]
+fn an_authentic_chain_is_returned_even_when_denied() {
+    let root = issue_root(&key(1), grant(2, vec![limit(10)])).unwrap();
+    let token = delegate(&root, &key(2), grant(3, vec![limit(5)])).unwrap();
+
+    let (decision, chain) = verify_with_chain(
+        &token,
+        &request("res://a/b", "x/r", &[("f", 5)]),
+        &trusted(1),
+        &[],
+        NOW + 1_000,
+    );
+
+    assert!(matches!(decision, Decision::Denied { .. }));
+    assert_eq!(chain.len(), 2);
+}
+
+#[test]
+fn a_chain_that_is_not_authentic_is_not_returned() {
+    let root = issue_root(&key(1), grant(2, vec![limit(10)])).unwrap();
+    let ask = request("res://a/b", "x/r", &[("f", 5)]);
+    let mut identity = [0u8; 32];
+    identity[0] = 1;
+
+    for (token, trusted_issuer, expected) in [
+        (
+            forge_link(&identity, &[0; 64], &root),
+            1,
+            DenialReason::InvalidSignature,
+        ),
+        (signed_link(2, &root), 9, DenialReason::UntrustedRootIssuer),
+        (
+            signed_link(4, &root),
+            1,
+            DenialReason::IssuerAudienceMismatch,
+        ),
+        ("not a token".to_owned(), 1, DenialReason::MalformedToken),
+    ] {
+        let (decision, chain) = verify_with_chain(&token, &ask, &trusted(trusted_issuer), &[], NOW);
+
+        assert!(
+            matches!(decision, Decision::Denied { denial_reason, .. } if denial_reason == expected),
+            "{decision:?}"
+        );
+        assert!(chain.is_empty(), "{expected:?}");
+    }
 }

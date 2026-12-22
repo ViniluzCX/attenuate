@@ -28,7 +28,10 @@ defmodule Attenuate.TestTokens do
     }
   end
 
-  @doc "A link signed by `issuer` for `audience`; `:parent` delegates from it."
+  @doc """
+  A link signed by `issuer` for `audience`. `:parent` delegates from it and
+  `:capabilities` replaces the one capability built from `:limit`.
+  """
   def sign(issuer, audience, options \\ []) do
     now = System.os_time(:second)
 
@@ -40,7 +43,10 @@ defmodule Attenuate.TestTokens do
       nbf: Keyword.get(options, :nbf, now - 60),
       exp: Keyword.get(options, :exp, now + 3600),
       jti: Keyword.get_lazy(options, :jti, &jti/0),
-      att: [capability(Keyword.get(options, :limit, 20_000))],
+      att:
+        Keyword.get_lazy(options, :capabilities, fn ->
+          [capability(Keyword.get(options, :limit, 20_000))]
+        end),
       prf: options |> Keyword.get(:parent) |> List.wrap()
     }
 

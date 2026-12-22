@@ -14,8 +14,11 @@ defmodule Attenuate.VectorsTest do
 
       actual =
         case Vectors.verify(vector) do
-          {:accepted, _capability} -> {"accepted", nil, nil}
-          {:denied, denial_reason, index} -> {"denied", Atom.to_string(denial_reason), index}
+          {:accepted, _capability, _links} ->
+            {"accepted", nil, nil}
+
+          {:denied, denial_reason, index, _links} ->
+            {"denied", Atom.to_string(denial_reason), index}
         end
 
       assert actual ==
