@@ -9,6 +9,12 @@ defmodule AttenuateWeb.Router do
     pipe_through :api
 
     post "/authorizations/verify", AuthorizationController, :verify
+
+    # TODO: protect these two endpoints before any real use. They have no
+    # authentication: anyone who reaches them can issue root tokens with the
+    # server's key and revoke any link, declaring any identity as the revoker.
+    post "/root-tokens", RootTokenController, :create
+    post "/revocations", RevocationController, :create
   end
 
   # Enable LiveDashboard and Swoosh mailbox preview in development

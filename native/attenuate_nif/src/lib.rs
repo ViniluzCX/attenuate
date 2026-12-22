@@ -5,8 +5,10 @@
 
 use std::panic::{self, AssertUnwindSafe};
 
+use attenuate_core::strict_json::{self, Json};
 use attenuate_core::{
-    Capability, Caveat, Condition, Context, ContextValue, Decision, Request, Scalar, parse, verify,
+    Capability, Caveat, Condition, Context, ContextValue, Decision, DenialReason, Grant,
+    IssueError, Request, Scalar, SigningKey, did_key, parse, verify,
 };
 use rustler::{Atom, Binary, Encoder, Env, MapIterator, Term};
 
@@ -25,6 +27,10 @@ mod atoms {
         field,
         op,
         value,
+        audience,
+        capabilities_json,
+        not_before,
+        expires_at,
     }
 }
 
@@ -91,6 +97,75 @@ fn chain_link_ids<'a>(env: Env<'a>, token: Term<'a>) -> Term<'a> {
     })
     .map(|ids| (atoms::ok(), ids).encode(env))
     .unwrap_or_else(|_| (atoms::error(), atoms::internal_failure()).encode(env))
+}
+
+/// The `did:key` of the Ed25519 key with this 32 byte seed.
+#[rustler::nif(schedule = "DirtyCpu")]
+fn signing_key_did<'a>(env: Env<'a>, signing_seed: Term<'a>) -> Term<'a> {
+    let Some(key) = decode_signing_key(signing_seed) else {
+        return (atoms::error(), atoms::invalid_argument()).encode(env);
+    };
+
+    panic::catch_unwind(|| did_key::encode(key.verifying_key().as_bytes()))
+        .map(|did| (atoms::ok(), did).encode(env))
+        .unwrap_or_else(|_| (atoms::error(), atoms::internal_failure()).encode(env))
+}
+
+/// Signs a root token. `grant` is `%{audience:, capabilities_json:, not_before:,
+/// expires_at:}`; the capabilities go through the strict parser of the core.
+#[rustler::nif(schedule = "DirtyCpu")]
+fn issue_root<'a>(env: Env<'a>, signing_seed: Term<'a>, grant: Term<'a>) -> Term<'a> {
+    let (Some(key), Some((audience, capabilities_json, not_before, expires_at))) =
+        (decode_signing_key(signing_seed), decode_grant(grant))
+    else {
+        return (atoms::error(), atoms::invalid_argument()).encode(env);
+    };
+
+    let outcome = panic::catch_unwind(AssertUnwindSafe(|| {
+        let grant = Grant {
+            audience,
+            capabilities: parse_capabilities(&capabilities_json)?,
+            not_before,
+            expires_at,
+            token_id: None,
+        };
+        attenuate_core::issue_root(&key, grant)
+    }));
+
+    match outcome {
+        Ok(Ok(token)) => (atoms::ok(), token).encode(env),
+        Ok(Err(IssueError::Denied(denial_reason))) => {
+            match Atom::from_str(env, denial_reason.as_str()) {
+                Ok(denial_reason) => (atoms::denied(), denial_reason).encode(env),
+                Err(_) => (atoms::error(), atoms::internal_failure()).encode(env),
+            }
+        }
+        _ => (atoms::error(), atoms::internal_failure()).encode(env),
+    }
+}
+
+fn decode_signing_key(signing_seed: Term) -> Option<SigningKey> {
+    let signing_seed: Binary = signing_seed.decode().ok()?;
+    let seed: &[u8; 32] = signing_seed.as_slice().try_into().ok()?;
+    Some(SigningKey::from_bytes(seed))
+}
+
+fn decode_grant(grant: Term) -> Option<(String, String, i64, i64)> {
+    let member = |key: Atom| grant.map_get(key.to_term(grant.get_env())).ok();
+
+    Some((
+        member(atoms::audience())?.decode().ok()?,
+        member(atoms::capabilities_json())?.decode().ok()?,
+        member(atoms::not_before())?.decode().ok()?,
+        member(atoms::expires_at())?.decode().ok()?,
+    ))
+}
+
+fn parse_capabilities(capabilities_json: &str) -> Result<Vec<Capability>, DenialReason> {
+    match strict_json::decode(capabilities_json.as_bytes()) {
+        Some(Json::Array(items)) => items.iter().map(Capability::from_json).collect(),
+        _ => Err(DenialReason::MalformedToken),
+    }
 }
 
 fn decode_input(

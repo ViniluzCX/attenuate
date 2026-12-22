@@ -9,13 +9,37 @@ defmodule Attenuate.Revocations do
 
   import Ecto.Query
 
-  alias Attenuate.Repo
-  alias Attenuate.Revocations.RevokedTokenLink
+  alias Attenuate.{Identities, Repo, Storable}
+  alias Attenuate.Revocations.{Revocation, RevokedTokenLink}
+  alias Attenuate.Tokens.IssuedRootToken
 
   require Logger
 
   # A slow cache must not hold the request: Postgres answers instead.
   @redis_timeout 500
+
+  @max_safe_integer 9_007_199_254_740_991
+  # The width of the column.
+  @max_reason_length 255
+
+  @doc """
+  Revokes a link from `params`, a map with string keys: `"jti"`,
+  `"revoked_by_did"`, `"revocation_reason"` and `"expires_at"` (the `exp` of the
+  link, in Unix seconds), which a root token issued here does not need.
+
+  Revoking a revoked link again succeeds, with the first record and
+  `already_revoked?`.
+
+  The caller is not authenticated: `revoked_by_did` is declared, not proven.
+  """
+  @spec revoke(map()) :: Revocation.t()
+  def revoke(params) do
+    params
+    |> build_revocation()
+    |> load_revoker()
+    |> load_expiry()
+    |> store_revocation()
+  end
 
   @doc "The Redis key of a revoked link."
   def cache_key(jti), do: "revoked_link:" <> jti
@@ -49,6 +73,103 @@ defmodule Attenuate.Revocations do
   end
 
   defp cache(error, _expires_at), do: error
+
+  defp build_revocation(
+         %{"jti" => jti, "revoked_by_did" => did, "revocation_reason" => reason} = params
+       )
+       when is_binary(jti) and is_binary(did) and is_binary(reason) do
+    revocation = %Revocation{
+      jti: jti,
+      revoked_by_did: did,
+      revocation_reason: reason,
+      expires_at: params["expires_at"]
+    }
+
+    valid? =
+      link_id?(jti) and Storable.storable?([did, reason]) and
+        String.length(reason) in 1..@max_reason_length and expiry?(revocation.expires_at)
+
+    case valid? do
+      true -> revocation
+      false -> halt(revocation, :invalid_request)
+    end
+  end
+
+  defp build_revocation(_params), do: halt(%Revocation{}, :invalid_request)
+
+  # 16 bytes in base64url, canonical (section 4 of the spec).
+  defp link_id?(jti) do
+    case Base.url_decode64(jti, padding: false) do
+      {:ok, <<bytes::binary-size(16)>>} -> Base.url_encode64(bytes, padding: false) == jti
+      _ -> false
+    end
+  end
+
+  defp expiry?(nil), do: true
+  defp expiry?(expires_at), do: is_integer(expires_at) and expires_at in 1..@max_safe_integer
+
+  defp load_revoker(%Revocation{halted?: true} = revocation), do: revocation
+
+  defp load_revoker(revocation) do
+    case Identities.identity_by_did(revocation.revoked_by_did) do
+      nil -> halt(revocation, :unknown_revoker)
+      identity -> %{revocation | revoked_by_identity_id: identity.id}
+    end
+  rescue
+    error in [DBConnection.ConnectionError, Postgrex.Error] ->
+      store_unavailable(revocation, error)
+  end
+
+  # The expiry of a root issued here is known and prevails over the given one.
+  defp load_expiry(%Revocation{halted?: true} = revocation), do: revocation
+
+  defp load_expiry(revocation) do
+    case Repo.get(IssuedRootToken, revocation.jti) do
+      %IssuedRootToken{exp: exp} -> %{revocation | expires_at: exp}
+      nil when is_nil(revocation.expires_at) -> halt(revocation, :invalid_request)
+      nil -> revocation
+    end
+  rescue
+    error in [DBConnection.ConnectionError, Postgrex.Error] ->
+      store_unavailable(revocation, error)
+  end
+
+  defp store_revocation(%Revocation{halted?: true} = revocation), do: revocation
+
+  defp store_revocation(revocation) do
+    revocation.jti
+    |> revoke_link(
+      revocation.revoked_by_identity_id,
+      revocation.revocation_reason,
+      revocation.expires_at
+    )
+    |> case do
+      {:ok, link} -> %{revocation | revoked_link: link}
+      {:error, changeset} -> revoked_before(revocation, changeset)
+    end
+  rescue
+    error in [DBConnection.ConnectionError, Postgrex.Error] ->
+      store_unavailable(revocation, error)
+  end
+
+  # A repeat also writes the cache again, in case the first write failed.
+  defp revoked_before(revocation, %{errors: [jti: _]}) do
+    {:ok, link} =
+      cache({:ok, Repo.get!(RevokedTokenLink, revocation.jti)}, revocation.expires_at)
+
+    %{revocation | revoked_link: link, already_revoked?: true}
+  end
+
+  # The revoker was removed between the two steps.
+  defp revoked_before(revocation, _changeset), do: halt(revocation, :unknown_revoker)
+
+  defp store_unavailable(revocation, error) do
+    Logger.error("revocation not recorded: #{Exception.message(error)}")
+    halt(revocation, :store_unavailable)
+  end
+
+  defp halt(revocation, revocation_error),
+    do: %{revocation | revocation_error: revocation_error, halted?: true}
 
   @doc """
   Which of `jtis` are revoked. `:unavailable` when neither Redis nor Postgres can
