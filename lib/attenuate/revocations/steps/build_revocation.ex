@@ -6,9 +6,11 @@ defmodule Attenuate.Revocations.Steps.BuildRevocation do
   @spec call(map()) :: Revocation.t()
   def call(params) do
     params
-    |> Input.cast_params()
+    |> cast_revocation_params()
     |> build_revocation()
   end
+
+  defp cast_revocation_params(params), do: Input.cast_params(params)
 
   defp build_revocation({:ok, input}) do
     %Revocation{

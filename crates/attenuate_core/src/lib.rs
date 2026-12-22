@@ -24,6 +24,6 @@ pub use delegate::{Grant, IssueError, delegate, issue_root};
 pub use denial::DenialReason;
 pub use request::Request;
 pub use token::{Link, parse};
-pub use verify::{Decision, verify};
+pub use verify::{Decision, verify, verify_with_chain};
 
 pub use ed25519_dalek::SigningKey;

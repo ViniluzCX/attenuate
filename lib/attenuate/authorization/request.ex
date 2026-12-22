@@ -22,6 +22,8 @@ defmodule Attenuate.Authorization.Request do
     # used to look up revocation.
     chain_jtis: [],
     revoked_jtis: [],
+    # The links below the root of an authentic chain, filled by verify_chain.
+    verified_delegation_links: [],
     # Result.
     leaf_jti: nil,
     authorization_result: nil,
