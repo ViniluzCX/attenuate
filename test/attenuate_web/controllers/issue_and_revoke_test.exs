@@ -9,8 +9,11 @@ defmodule AttenuateWeb.IssueAndRevokeTest do
   # The first run may have to build the CLI.
   @moduletag timeout: 300_000
 
-  setup do
-    registered()
+  setup %{conn: conn} do
+    admin_api_key = Application.fetch_env!(:attenuate, :admin_api_key)
+    conn = put_req_header(conn, "authorization", "Bearer " <> admin_api_key)
+
+    Map.put(registered(), :conn, conn)
   end
 
   describe "POST /api/root-tokens" do

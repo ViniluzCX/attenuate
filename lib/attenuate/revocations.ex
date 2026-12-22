@@ -18,7 +18,8 @@ defmodule Attenuate.Revocations do
   Revoking a revoked link again succeeds, with the first record and
   `already_revoked?`.
 
-  The caller is not authenticated: `revoked_by_did` is declared, not proven.
+  Over HTTP the caller is authenticated as an admin, not as the identity in
+  `revoked_by_did`, which is declared, not proven.
   """
   @spec revoke(map()) :: Revocation.t()
   defdelegate revoke(params), to: Revoke, as: :call

@@ -5,14 +5,21 @@ defmodule AttenuateWeb.Router do
     plug :accepts, ["json"]
   end
 
+  pipeline :admin_api do
+    plug AttenuateWeb.Plugs.RequireAdminApiKey
+  end
+
   scope "/api", AttenuateWeb do
     pipe_through :api
 
     post "/authorizations/verify", AuthorizationController, :verify
+  end
 
-    # TODO: protect these two endpoints before any real use. They have no
-    # authentication: anyone who reaches them can issue root tokens with the
-    # server's key and revoke any link, declaring any identity as the revoker.
+  scope "/api", AttenuateWeb do
+    pipe_through [:api, :admin_api]
+
+    # The API key authenticates an admin, not the identity in `revoked_by_did`,
+    # which is still declared by the caller and not proven.
     post "/root-tokens", RootTokenController, :create
     post "/revocations", RevocationController, :create
   end
