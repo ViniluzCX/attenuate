@@ -24,6 +24,9 @@ defmodule Attenuate.Authorization.Request do
     revoked_jtis: [],
     # The links below the root of an authentic chain, filled by verify_chain.
     verified_delegation_links: [],
+    # What the decision records of an authentic chain, filled by
+    # collect_verified_chain. `nil` when the chain was not authenticated.
+    verified_chain: nil,
     # Result.
     leaf_jti: nil,
     authorization_result: nil,

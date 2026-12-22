@@ -19,6 +19,7 @@ defmodule Attenuate.Tokens do
   alias Attenuate.Tokens.RecordObservedDelegationLinks
   alias Attenuate.Tokens.{DelegationChain, DelegationTree}
   alias Attenuate.Tokens.{LoadDelegationChain, LoadDelegationTree}
+  alias Attenuate.Tokens.LoadRecordedDelegationChain
   alias Attenuate.Tokens.Queries.IssuedRootTokenByJti
 
   @doc """
@@ -44,6 +45,12 @@ defmodule Attenuate.Tokens do
   """
   @spec delegation_chain(String.t()) :: DelegationChain.t()
   defdelegate delegation_chain(leaf_jti), to: LoadDelegationChain, as: :call
+
+  @doc "The chain a decision recorded, from its `verified_chain`."
+  @spec recorded_delegation_chain([map()]) :: DelegationChain.t()
+  defdelegate recorded_delegation_chain(verified_chain),
+    to: LoadRecordedDelegationChain,
+    as: :call
 
   @doc "The tree below a root token issued here, or `nil`."
   @spec delegation_tree(String.t()) :: DelegationTree.t() | nil

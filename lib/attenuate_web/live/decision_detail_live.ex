@@ -19,6 +19,11 @@ defmodule AttenuateWeb.DecisionDetailLive do
   # `nil` when the chain cannot be shown: the `jti` of a token that was not
   # authenticated says nothing about which links it holds.
   defp load_chain(nil), do: nil
+
+  defp load_chain(%{verified_chain: [_ | _] = verified_chain}),
+    do: Tokens.recorded_delegation_chain(verified_chain)
+
+  # Decisions recorded before the chain was kept.
   defp load_chain(%{leaf_jti: nil}), do: nil
 
   defp load_chain(decision) do
@@ -85,7 +90,7 @@ defmodule AttenuateWeb.DecisionDetailLive do
     """
   end
 
-  defp chain(%{chain: %{nodes: []}} = assigns) do
+  defp chain(%{chain: %{source: :rebuilt, nodes: []}} = assigns) do
     ~H"""
     <p id="chain-not-recorded">{dgettext("dashboard", "No link of this chain was recorded.")}</p>
     """
@@ -93,17 +98,30 @@ defmodule AttenuateWeb.DecisionDetailLive do
 
   defp chain(assigns) do
     ~H"""
+    <p :if={@chain.source == :rebuilt} class="notice" id="chain-rebuilt">
+      {dgettext(
+        "dashboard",
+        "This chain was rebuilt from the observed links and may differ from the one presented."
+      )}
+    </p>
     <p class="notice">
       {dgettext(
         "dashboard",
-        "Rebuilt from the links as first observed. Revocations are the current ones, which may be later than the decision."
+        "Revocations are the current ones, which may be later than the decision."
       )}
     </p>
-    <p :if={not @chain.complete?} class="notice" id="chain-incomplete">
+    <p :if={@chain.source == :rebuilt and not @chain.complete?} class="notice" id="chain-incomplete">
       {dgettext(
         "dashboard",
         "Some links of this chain were not recorded, so the failed link is not marked."
       )}
+    </p>
+    <p
+      :if={@chain.source == :recorded and not @chain.complete?}
+      class="notice"
+      id="chain-without-root"
+    >
+      {dgettext("dashboard", "The root token of this chain was not issued here, so it is not shown.")}
     </p>
     <p :if={@chain.complete?}>
       <.link id="full-tree" navigate={~p"/dashboard/root-tokens/#{hd(@chain.nodes).jti}"}>
@@ -111,11 +129,33 @@ defmodule AttenuateWeb.DecisionDetailLive do
       </.link>
     </p>
     <ol class="chain">
-      <li :for={{node, index} <- Enum.with_index(@chain.nodes)}>
-        <.delegation_link node={node} failed?={@chain.complete? and index == @failed_link_index} />
+      <li :for={{node, dom_id, position} <- positioned_links(@chain)}>
+        <.delegation_link
+          node={node}
+          id={dom_id}
+          failed?={position != nil and position == @failed_link_index}
+        />
       </li>
     </ol>
     """
+  end
+
+  # A signer may repeat a `jti` within a chain, and ids on a page are unique.
+  defp positioned_links(chain) do
+    chain.nodes
+    |> Enum.with_index()
+    |> Enum.map_reduce(MapSet.new(), fn {node, index}, seen ->
+      dom_id =
+        case MapSet.member?(seen, node.jti) do
+          true -> "link-#{node.jti}-#{index}"
+          false -> "link-#{node.jti}"
+        end
+
+      position = chain.first_position && chain.first_position + index
+
+      {{node, dom_id, position}, MapSet.put(seen, node.jti)}
+    end)
+    |> elem(0)
   end
 
   defp title(:accepted), do: dgettext("dashboard", "Accepted decision")

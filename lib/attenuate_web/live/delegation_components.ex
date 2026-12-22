@@ -13,10 +13,11 @@ defmodule AttenuateWeb.DelegationComponents do
 
   attr :node, DelegationNode, required: true
   attr :failed?, :boolean, default: false
+  attr :id, :string, default: nil
 
   def delegation_link(assigns) do
     ~H"""
-    <article class={["link", @failed? && "failed"]} id={"link-#{@node.jti}"}>
+    <article class={["link", @failed? && "failed"]} id={@id || "link-#{@node.jti}"}>
       <header>
         <strong>{link_role(@node.parent_jti)}</strong>
         <code><.token_value value={@node.jti} /></code>

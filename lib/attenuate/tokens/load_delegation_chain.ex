@@ -38,7 +38,7 @@ defmodule Attenuate.Tokens.LoadDelegationChain do
 
   defp prepend_root(root, nodes) do
     case accepts_as_parent?(root, nodes) do
-      true -> %DelegationChain{nodes: [root | nodes], complete?: true}
+      true -> %DelegationChain{nodes: [root | nodes], complete?: true, first_position: 0}
       false -> %DelegationChain{nodes: nodes}
     end
   end

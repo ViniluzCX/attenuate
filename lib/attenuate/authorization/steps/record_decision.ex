@@ -22,7 +22,8 @@ defmodule Attenuate.Authorization.Steps.RecordDecision do
       request_context: request.request_context,
       authorization_result: request.authorization_result,
       denial_reason: denial_reason_text(request.denial_reason),
-      failed_link_index: request.failed_link_index
+      failed_link_index: request.failed_link_index,
+      verified_chain: request.verified_chain
     })
 
     Attenuate.Authorization.DecisionBroadcast.announce()
