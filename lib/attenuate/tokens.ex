@@ -1,6 +1,7 @@
 defmodule Attenuate.Tokens do
   @moduledoc """
-  Issues root tokens, signed with the key of the server's issuer.
+  Issues root tokens, signed with the key of the server's issuer, and keeps the
+  delegated links seen in use.
 
   An issuance fails with one of these `issuance_error`s:
 
@@ -15,6 +16,7 @@ defmodule Attenuate.Tokens do
   """
 
   alias Attenuate.Tokens.{Issuance, IssuedRootToken, IssueRootToken}
+  alias Attenuate.Tokens.RecordObservedDelegationLinks
   alias Attenuate.Tokens.Queries.IssuedRootTokenByJti
 
   @doc """
@@ -23,6 +25,16 @@ defmodule Attenuate.Tokens do
   """
   @spec issue_root_token(map()) :: Issuance.t()
   defdelegate issue_root_token(params), to: IssueRootToken, as: :call
+
+  @doc """
+  Records delegated links whose signatures were verified, and returns how many
+  were new. Raises when Postgres fails.
+  """
+  @spec record_observed_delegation_links([Attenuate.Native.delegation_link()]) ::
+          non_neg_integer()
+  defdelegate record_observed_delegation_links(delegation_links),
+    to: RecordObservedDelegationLinks,
+    as: :call
 
   @doc "The record of a root token issued here."
   @spec issued_root_token(String.t()) :: IssuedRootToken.t() | nil

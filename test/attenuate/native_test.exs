@@ -26,7 +26,7 @@ defmodule Attenuate.NativeTest do
   end
 
   test "returns the leaf capability that authorized the request", %{vector: vector} do
-    assert {:accepted, %{with: "pix://accounts/123", can: "transfer", caveats: caveats}} =
+    assert {:accepted, %{with: "pix://accounts/123", can: "transfer", caveats: caveats}, _links} =
              call(vector, [])
 
     assert %{field: "amount_cents", op: "lte", value: 20_000} in caveats
@@ -51,7 +51,7 @@ defmodule Attenuate.NativeTest do
   end
 
   test "a token that is not UTF-8 is malformed", %{vector: vector} do
-    assert call(vector, token: <<0xFF, 0x00>>) == {:denied, :malformed_token, nil}
+    assert call(vector, token: <<0xFF, 0x00>>) == {:denied, :malformed_token, nil, []}
   end
 
   test "context values of other types satisfy no caveat", %{vector: vector} do
@@ -62,7 +62,7 @@ defmodule Attenuate.NativeTest do
         context: %{"amount_cents" => amount, "recipient_key" => "shop@example.com"}
       }
 
-      assert call(vector, request: request) == {:denied, :caveat_not_satisfied, 1},
+      assert {:denied, :caveat_not_satisfied, 1, _links} = call(vector, request: request),
              inspect(amount)
     end
   end

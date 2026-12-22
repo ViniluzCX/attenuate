@@ -33,7 +33,7 @@ defmodule Attenuate.TokensTest do
 
     assert %{issuance_error: nil} = issuance
 
-    assert {:accepted, %{can: "transfer"}} =
+    assert {:accepted, %{can: "transfer"}, []} =
              Native.verify_chain(
                issuance.token,
                %{

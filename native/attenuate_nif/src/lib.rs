@@ -8,7 +8,7 @@ use std::panic::{self, AssertUnwindSafe};
 use attenuate_core::strict_json::{self, Json};
 use attenuate_core::{
     Capability, Caveat, Condition, Context, ContextValue, Decision, DenialReason, Grant,
-    IssueError, Request, Scalar, SigningKey, did_key, parse, verify,
+    IssueError, Link, Request, Scalar, SigningKey, did_key, parse, verify_with_chain,
 };
 use rustler::{Atom, Binary, Encoder, Env, MapIterator, Term};
 
@@ -24,6 +24,12 @@ mod atoms {
         can,
         context,
         caveats,
+        jti,
+        parent_jti,
+        issuer_did,
+        audience_did,
+        capabilities,
+        exp,
         field,
         op,
         value,
@@ -63,7 +69,7 @@ fn verify_chain<'a>(
 
     // The core denies instead of panicking. This is the last line of defence.
     let outcome = panic::catch_unwind(AssertUnwindSafe(|| {
-        verify(
+        verify_with_chain(
             &input.token,
             &input.request,
             &input.trusted_root_issuers,
@@ -74,7 +80,7 @@ fn verify_chain<'a>(
 
     outcome
         .ok()
-        .and_then(|decision| encode_decision(env, decision))
+        .and_then(|(decision, chain)| encode_decision(env, decision, &chain))
         .unwrap_or_else(|| (atoms::error(), atoms::internal_failure()).encode(env))
 }
 
@@ -218,20 +224,79 @@ fn decode_value(value: Term) -> ContextValue {
     }
 }
 
+/// `{:accepted, capability, delegation_links}` or
+/// `{:denied, denial_reason, failed_link_index, delegation_links}`.
+///
 /// `None` only if the runtime refuses to build a term.
-fn encode_decision(env: Env, decision: Decision) -> Option<Term> {
+fn encode_decision<'a>(env: Env<'a>, decision: Decision, chain: &[Link]) -> Option<Term<'a>> {
+    let delegation_links = encode_delegation_links(env, chain)?;
+
     match decision {
-        Decision::Accepted(capability) => {
-            Some((atoms::accepted(), encode_capability(env, capability)?).encode(env))
-        }
+        Decision::Accepted(capability) => Some(
+            (
+                atoms::accepted(),
+                encode_capability(env, capability)?,
+                delegation_links,
+            )
+                .encode(env),
+        ),
         Decision::Denied {
             denial_reason,
             failed_link_index,
         } => {
             let denial_reason = Atom::from_str(env, denial_reason.as_str()).ok()?;
-            Some((atoms::denied(), denial_reason, failed_link_index).encode(env))
+            Some(
+                (
+                    atoms::denied(),
+                    denial_reason,
+                    failed_link_index,
+                    delegation_links,
+                )
+                    .encode(env),
+            )
         }
     }
+}
+
+/// The delegated links of the chain: all but the root, which has no parent.
+fn encode_delegation_links<'a>(env: Env<'a>, chain: &[Link]) -> Option<Vec<Term<'a>>> {
+    chain
+        .windows(2)
+        .map(|pair| match pair {
+            [parent, child] => encode_delegation_link(env, parent, child),
+            _ => None,
+        })
+        .collect()
+}
+
+/// `%{jti: _, parent_jti: _, issuer_did: _, audience_did: _, capabilities: [_], exp: _}`
+fn encode_delegation_link<'a>(env: Env<'a>, parent: &Link, child: &Link) -> Option<Term<'a>> {
+    let capabilities = child
+        .capabilities
+        .iter()
+        .map(|capability| encode_capability(env, capability.clone()))
+        .collect::<Option<Vec<_>>>()?;
+
+    Term::map_from_term_arrays(
+        env,
+        &[
+            atoms::jti().encode(env),
+            atoms::parent_jti().encode(env),
+            atoms::issuer_did().encode(env),
+            atoms::audience_did().encode(env),
+            atoms::capabilities().encode(env),
+            atoms::exp().encode(env),
+        ],
+        &[
+            child.token_id.encode(env),
+            parent.token_id.encode(env),
+            child.issuer.encode(env),
+            child.audience.encode(env),
+            capabilities.encode(env),
+            child.expires_at.encode(env),
+        ],
+    )
+    .ok()
 }
 
 /// `%{with: _, can: _, caveats: [_]}`
