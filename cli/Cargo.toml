@@ -1,0 +1,18 @@
+[package]
+name = "attenuate_cli"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "attenuate"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+attenuate_core = { path = "../crates/attenuate_core" }
+clap = { version = "4", features = ["derive"] }
+getrandom = "0.4.4"
+serde_json = "1.0.157"

@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/attenuate_core", "native/attenuate_nif"]
+members = ["cli", "crates/attenuate_core", "native/attenuate_nif"]
 
 [workspace.package]
 version = "0.1.0"

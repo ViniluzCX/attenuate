@@ -44,6 +44,18 @@ pub enum ContextValue {
 /// Flat request context, `{field: value}`.
 pub type Context = BTreeMap<String, ContextValue>;
 
+impl Scalar {
+    /// `None` for `null`, arrays and objects.
+    pub fn from_json(value: &Json) -> Option<Self> {
+        match value {
+            Json::String(s) => Some(Scalar::String(s.clone())),
+            Json::Integer(n) => Some(Scalar::Integer(*n)),
+            Json::Bool(b) => Some(Scalar::Boolean(*b)),
+            _ => None,
+        }
+    }
+}
+
 impl Condition {
     pub fn operator(&self) -> &'static str {
         match self {
@@ -86,7 +98,7 @@ impl Caveat {
             Some("gt") => |v| v.as_integer().map(Condition::Gt),
             Some("before") => |v| v.as_integer().map(Condition::Before),
             Some("after") => |v| v.as_integer().map(Condition::After),
-            Some("eq") => |v| scalar(v).map(Condition::Eq),
+            Some("eq") => |v| Scalar::from_json(v).map(Condition::Eq),
             Some("in") => |v| scalar_set(v).map(Condition::In),
             Some("prefix") => |v| v.as_str().map(|s| Condition::Prefix(s.to_owned())),
             _ => return Err(DenialReason::UnknownOperator),
@@ -157,21 +169,12 @@ impl Caveat {
     }
 }
 
-fn scalar(value: &Json) -> Option<Scalar> {
-    match value {
-        Json::String(s) => Some(Scalar::String(s.clone())),
-        Json::Integer(n) => Some(Scalar::Integer(*n)),
-        Json::Bool(b) => Some(Scalar::Boolean(*b)),
-        _ => None,
-    }
-}
-
 /// Non-empty array of scalars of a single type.
 fn scalar_set(value: &Json) -> Option<Vec<Scalar>> {
     let values: Vec<Scalar> = value
         .as_array()?
         .iter()
-        .map(scalar)
+        .map(Scalar::from_json)
         .collect::<Option<_>>()?;
     let first = discriminant(values.first()?);
     values
