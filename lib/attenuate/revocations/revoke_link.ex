@@ -10,7 +10,13 @@ defmodule Attenuate.Revocations.RevokeLink do
           revocation_reason: String.t(),
           expires_at: integer()
         }) :: {:ok, RevokedTokenLink.t()} | {:error, Ecto.Changeset.t()}
-  def call(%{expires_at: expires_at} = revocation) do
+  def call(revocation) do
+    revocation
+    |> insert_revoked_token_link()
+    |> cache_recorded_revocation(revocation.expires_at)
+  end
+
+  defp insert_revoked_token_link(revocation) do
     %RevokedTokenLink{
       jti: revocation.jti,
       revoked_by_identity_id: revocation.revoked_by_identity_id,
@@ -20,13 +26,12 @@ defmodule Attenuate.Revocations.RevokeLink do
     |> Ecto.Changeset.unique_constraint(:jti, name: :revoked_token_links_pkey)
     |> Ecto.Changeset.foreign_key_constraint(:revoked_by_identity_id)
     |> Repo.insert()
-    |> cache(expires_at)
   end
 
-  defp cache({:ok, link}, expires_at) do
+  defp cache_recorded_revocation({:ok, link}, expires_at) do
     :ok = Cache.put(link.jti, expires_at)
     {:ok, link}
   end
 
-  defp cache(error, _expires_at), do: error
+  defp cache_recorded_revocation(error, _expires_at), do: error
 end

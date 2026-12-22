@@ -6,9 +6,16 @@ defmodule Attenuate.Revocations.Steps.LoadExpiry do
 
   @spec call(Revocation.t()) :: Revocation.t()
   def call(%Revocation{revocation_error: nil} = revocation) do
+    revocation
+    |> put_issued_root_expiry()
+    |> refuse_without_expiry()
+  end
+
+  def call(revocation), do: revocation
+
+  defp put_issued_root_expiry(revocation) do
     case Tokens.issued_root_token(revocation.jti) do
       %{exp: exp} -> %{revocation | expires_at: exp}
-      nil when is_nil(revocation.expires_at) -> Revocation.refuse(revocation, :invalid_request)
       nil -> revocation
     end
   rescue
@@ -16,5 +23,8 @@ defmodule Attenuate.Revocations.Steps.LoadExpiry do
       Revocation.store_unavailable(revocation, error)
   end
 
-  def call(revocation), do: revocation
+  defp refuse_without_expiry(%Revocation{revocation_error: nil, expires_at: nil} = revocation),
+    do: Revocation.refuse(revocation, :invalid_request)
+
+  defp refuse_without_expiry(revocation), do: revocation
 end
