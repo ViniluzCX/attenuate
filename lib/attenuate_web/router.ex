@@ -30,6 +30,7 @@ defmodule AttenuateWeb.Router do
       layout: {AttenuateWeb.DashboardLayout, :app} do
       live "/decisions", DecisionListLive
       live "/decisions/:id", DecisionDetailLive
+      live "/root-tokens/:jti", RootTokenTreeLive
     end
   end
 

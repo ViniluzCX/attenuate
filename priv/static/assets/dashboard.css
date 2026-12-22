@@ -14,3 +14,10 @@ pre { border: 1px solid var(--line); padding: 0.75rem; overflow-x: auto; }
 .denied { color: var(--denied); }
 .denial { border-left: 4px solid var(--denied); padding-left: 1rem; }
 .notice { border: 1px solid var(--line); padding: 0.5rem 0.75rem; }
+ol.chain, ul.tree, ul.tree ul { list-style: none; padding-left: 0; }
+ul.tree ul { margin-left: 1rem; border-left: 1px solid var(--line); padding-left: 1rem; }
+.link { border: 1px solid var(--line); padding: 0.75rem 1rem; margin: 0.75rem 0; }
+.link.failed { border: 2px solid var(--denied); }
+.link header { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.badge { font-weight: 700; }
+.long-value { display: inline-block; vertical-align: top; }
