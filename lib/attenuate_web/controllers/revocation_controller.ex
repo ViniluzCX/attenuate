@@ -9,7 +9,7 @@ defmodule AttenuateWeb.RevocationController do
     |> respond(conn)
   end
 
-  defp respond(%{halted?: false} = revocation, conn) do
+  defp respond(%{revocation_error: nil} = revocation, conn) do
     conn
     |> put_status(if revocation.already_revoked?, do: :ok, else: :created)
     |> json(%{

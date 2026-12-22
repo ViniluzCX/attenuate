@@ -8,20 +8,20 @@ defmodule Attenuate.PipelineStepsTest do
   alias Attenuate.Tokens.Issuance
   alias Attenuate.Tokens.Steps, as: TokenSteps
 
-  test "the build steps halt params of the wrong shape" do
-    assert %{halted?: true, denial_reason: :invalid_request} =
+  test "the build steps reject params of the wrong shape" do
+    assert %{denial_reason: :invalid_request} =
              AuthorizationSteps.BuildRequest.call(%{})
 
-    assert %{halted?: true, revocation_error: :invalid_request} =
+    assert %{revocation_error: :invalid_request} =
              RevocationSteps.BuildRevocation.call(%{})
 
-    assert %{halted?: true, issuance_error: :invalid_request} =
+    assert %{issuance_error: :invalid_request} =
              TokenSteps.BuildIssuance.call(%{})
   end
 
   # None of these reaches a store or the NIF: the process has no sandbox.
-  test "a halted pipeline is left as it is by the following steps" do
-    request = Request.halt(%Request{}, :verification_failed)
+  test "a failed pipeline is left as it is by the following steps" do
+    request = Request.deny(%Request{}, :verification_failed)
 
     for step <- [
           AuthorizationSteps.LoadTrustedIssuers,
@@ -31,7 +31,7 @@ defmodule Attenuate.PipelineStepsTest do
       assert step.call(request) == request
     end
 
-    revocation = Revocation.halt(%Revocation{}, :invalid_request)
+    revocation = Revocation.refuse(%Revocation{}, :invalid_request)
 
     for step <- [
           RevocationSteps.LoadRevoker,
@@ -41,7 +41,7 @@ defmodule Attenuate.PipelineStepsTest do
       assert step.call(revocation) == revocation
     end
 
-    issuance = Issuance.halt(%Issuance{}, :invalid_request)
+    issuance = Issuance.refuse(%Issuance{}, :invalid_request)
 
     for step <- [
           TokenSteps.LoadIssuer,

@@ -5,22 +5,22 @@ defmodule Attenuate.Authorization.Steps.LoadRevokedJtis do
   alias Attenuate.{Native, Revocations}
 
   @spec call(Request.t()) :: Request.t()
-  def call(%Request{halted?: true} = request), do: request
-
-  def call(request) do
+  def call(%Request{denial_reason: nil} = request) do
     case Native.chain_link_ids(request.token) do
       {:ok, jtis} ->
         look_up_revocations(%{request | chain_jtis: jtis, leaf_jti: List.last(jtis)})
 
       {:error, _} ->
-        Request.halt(request, :verification_failed)
+        Request.deny(request, :verification_failed)
     end
   end
+
+  def call(request), do: request
 
   defp look_up_revocations(request) do
     case Revocations.revoked_among(request.chain_jtis) do
       {:ok, revoked_jtis} -> %{request | revoked_jtis: revoked_jtis}
-      :unavailable -> Request.halt(request, :revocation_store_unavailable)
+      :unavailable -> Request.deny(request, :revocation_store_unavailable)
     end
   end
 end

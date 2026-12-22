@@ -5,9 +5,7 @@ defmodule Attenuate.Tokens.Steps.SignToken do
   alias Attenuate.Tokens.{Issuance, IssuerSigningSeed}
 
   @spec call(Issuance.t()) :: Issuance.t()
-  def call(%Issuance{halted?: true} = issuance), do: issuance
-
-  def call(issuance) do
+  def call(%Issuance{issuance_error: nil} = issuance) do
     grant = %{
       audience: issuance.audience_did,
       capabilities_json: Jason.encode!(issuance.capabilities),
@@ -17,8 +15,10 @@ defmodule Attenuate.Tokens.Steps.SignToken do
 
     case Native.issue_root(IssuerSigningSeed.call(), grant) do
       {:ok, token} -> %{issuance | token: token}
-      {:denied, denial_reason} -> Issuance.halt(issuance, denial_reason)
-      {:error, _} -> Issuance.halt(issuance, :signing_failed)
+      {:denied, denial_reason} -> Issuance.refuse(issuance, denial_reason)
+      {:error, _} -> Issuance.refuse(issuance, :signing_failed)
     end
   end
+
+  def call(issuance), do: issuance
 end

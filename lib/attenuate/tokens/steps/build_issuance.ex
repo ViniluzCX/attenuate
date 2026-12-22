@@ -23,11 +23,11 @@ defmodule Attenuate.Tokens.Steps.BuildIssuance do
 
     case valid? do
       true -> issuance
-      false -> Issuance.halt(issuance, :invalid_request)
+      false -> Issuance.refuse(issuance, :invalid_request)
     end
   end
 
-  def call(_params), do: Issuance.halt(%Issuance{}, :invalid_request)
+  def call(_params), do: Issuance.refuse(%Issuance{}, :invalid_request)
 
   defp valid_validity?(%{not_before: not_before, expires_at: expires_at}, now)
        when is_integer(not_before) do

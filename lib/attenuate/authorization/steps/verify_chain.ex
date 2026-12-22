@@ -5,12 +5,10 @@ defmodule Attenuate.Authorization.Steps.VerifyChain do
   alias Attenuate.Native
 
   @spec call(Request.t()) :: Request.t()
-  def call(%Request{halted?: true} = request), do: request
+  def call(%Request{denial_reason: nil, trusted_root_issuers: nil} = request),
+    do: Request.deny(request, :trusted_issuers_unavailable)
 
-  def call(%Request{trusted_root_issuers: nil} = request),
-    do: Request.halt(request, :trusted_issuers_unavailable)
-
-  def call(request) do
+  def call(%Request{denial_reason: nil} = request) do
     nif_request = %{
       with: request.requested_resource,
       can: request.requested_action,
@@ -29,10 +27,12 @@ defmodule Attenuate.Authorization.Steps.VerifyChain do
         %{request | authorization_result: :accepted, granted_capability: capability}
 
       {:denied, denial_reason, failed_link_index} ->
-        Request.halt(%{request | failed_link_index: failed_link_index}, denial_reason)
+        Request.deny(%{request | failed_link_index: failed_link_index}, denial_reason)
 
       {:error, _} ->
-        Request.halt(request, :verification_failed)
+        Request.deny(request, :verification_failed)
     end
   end
+
+  def call(request), do: request
 end

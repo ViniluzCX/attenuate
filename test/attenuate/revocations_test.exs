@@ -24,7 +24,7 @@ defmodule Attenuate.RevocationsTest do
   test "records in Postgres and caches until the expiry", context do
     expires_at = System.os_time(:second) + 600
 
-    assert %{halted?: false, already_revoked?: false} =
+    assert %{revocation_error: nil, already_revoked?: false} =
              revoke(context, %{"expires_at" => expires_at})
 
     assert [%{jti: jti, revocation_reason: "device lost"}] = Repo.all(RevokedTokenLink)
@@ -35,7 +35,7 @@ defmodule Attenuate.RevocationsTest do
   test "revoking again keeps the first record", context do
     assert %{revoked_link: first} = revoke(context)
 
-    assert %{halted?: false, already_revoked?: true, revoked_link: second} =
+    assert %{revocation_error: nil, already_revoked?: true, revoked_link: second} =
              revoke(context, %{"revocation_reason" => "other"})
 
     assert second.inserted_at == first.inserted_at
@@ -47,14 +47,14 @@ defmodule Attenuate.RevocationsTest do
 
     params = revocation_params(issuance.jti, context.alice.did)
 
-    assert %{halted?: false} = Revocations.revoke(Map.delete(params, "expires_at"))
+    assert %{revocation_error: nil} = Revocations.revoke(Map.delete(params, "expires_at"))
     assert cached_until(issuance.jti) == issuance.expires_at
   end
 
   test "stays revoked with Redis down", context do
     stop_redis()
 
-    assert %{halted?: false} = revoke(context)
+    assert %{revocation_error: nil} = revoke(context)
     assert Revocations.revoked_among([context.jti]) == {:ok, [context.jti]}
   end
 
