@@ -18,6 +18,7 @@ defmodule Attenuate.Authorization do
   """
 
   alias Attenuate.Authorization.{AuthorizationDecision, AuthorizeRequest, Request}
+  alias Attenuate.Authorization.ChainAuthenticated
   alias Attenuate.Authorization.{DecisionBroadcast, DecisionPage, ListAuthorizationDecisions}
   alias Attenuate.Authorization.Queries.AuthorizationDecisionById
 
@@ -35,6 +36,10 @@ defmodule Attenuate.Authorization do
   @doc "One recorded decision."
   @spec decision(String.t()) :: AuthorizationDecision.t() | nil
   defdelegate decision(id), to: AuthorizationDecisionById, as: :call
+
+  @doc "Whether the chain of a decision passed authentication."
+  @spec chain_authenticated?(AuthorizationDecision.t()) :: boolean()
+  defdelegate chain_authenticated?(decision), to: ChainAuthenticated, as: :call
 
   @doc "Sends the caller a message for each decision recorded from now on."
   @spec subscribe_to_decisions() :: :ok | {:error, term()}

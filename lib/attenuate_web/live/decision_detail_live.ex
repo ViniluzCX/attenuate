@@ -4,13 +4,29 @@ defmodule AttenuateWeb.DecisionDetailLive do
   use AttenuateWeb, :live_view
 
   import AttenuateWeb.DecisionLabels
+  import AttenuateWeb.DelegationComponents
 
-  alias Attenuate.Authorization
+  alias Attenuate.{Authorization, Tokens}
 
   # A decision never changes, so there is nothing to subscribe to.
   @impl true
-  def mount(%{"id" => id}, _session, socket),
-    do: {:ok, assign(socket, decision: Authorization.decision(id))}
+  def mount(%{"id" => id}, _session, socket) do
+    decision = Authorization.decision(id)
+
+    {:ok, assign(socket, decision: decision, chain: load_chain(decision))}
+  end
+
+  # `nil` when the chain cannot be shown: the `jti` of a token that was not
+  # authenticated says nothing about which links it holds.
+  defp load_chain(nil), do: nil
+  defp load_chain(%{leaf_jti: nil}), do: nil
+
+  defp load_chain(decision) do
+    case Authorization.chain_authenticated?(decision) do
+      true -> Tokens.delegation_chain(decision.leaf_jti)
+      false -> nil
+    end
+  end
 
   @impl true
   def render(%{decision: nil} = assigns) do
@@ -50,8 +66,55 @@ defmodule AttenuateWeb.DecisionDetailLive do
       <dd><code>{@decision.chain_hash}</code></dd>
     </dl>
 
+    <h2>{dgettext("dashboard", "Delegation chain")}</h2>
+    <.chain chain={@chain} failed_link_index={@decision.failed_link_index} />
+
     <h2>{dgettext("dashboard", "Request context")}</h2>
     <pre id="request-context">{Jason.encode!(@decision.request_context, pretty: true)}</pre>
+    """
+  end
+
+  attr :chain, :any, required: true
+  attr :failed_link_index, :integer, required: true
+
+  defp chain(%{chain: nil} = assigns) do
+    ~H"""
+    <p id="chain-not-verified">
+      {dgettext("dashboard", "The chain of this decision was not verified, so it is not shown.")}
+    </p>
+    """
+  end
+
+  defp chain(%{chain: %{nodes: []}} = assigns) do
+    ~H"""
+    <p id="chain-not-recorded">{dgettext("dashboard", "No link of this chain was recorded.")}</p>
+    """
+  end
+
+  defp chain(assigns) do
+    ~H"""
+    <p class="notice">
+      {dgettext(
+        "dashboard",
+        "Rebuilt from the links as first observed. Revocations are the current ones, which may be later than the decision."
+      )}
+    </p>
+    <p :if={not @chain.complete?} class="notice" id="chain-incomplete">
+      {dgettext(
+        "dashboard",
+        "Some links of this chain were not recorded, so the failed link is not marked."
+      )}
+    </p>
+    <p :if={@chain.complete?}>
+      <.link id="full-tree" navigate={~p"/dashboard/root-tokens/#{hd(@chain.nodes).jti}"}>
+        {dgettext("dashboard", "View the full tree")}
+      </.link>
+    </p>
+    <ol class="chain">
+      <li :for={{node, index} <- Enum.with_index(@chain.nodes)}>
+        <.delegation_link node={node} failed?={@chain.complete? and index == @failed_link_index} />
+      </li>
+    </ol>
     """
   end
 

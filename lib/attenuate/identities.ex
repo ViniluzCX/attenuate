@@ -17,4 +17,11 @@ defmodule Attenuate.Identities do
 
   @spec identity_by_did(String.t()) :: Identity.t() | nil
   defdelegate identity_by_did(did), to: Queries.IdentityByDid, as: :call
+
+  @spec identities_by_ids([Ecto.UUID.t()]) :: [Identity.t()]
+  defdelegate identities_by_ids(ids), to: Queries.IdentitiesByIds, as: :call
+
+  @doc "The registered identities among `dids`."
+  @spec identities_by_dids([String.t()]) :: [Identity.t()]
+  defdelegate identities_by_dids(dids), to: Queries.IdentitiesByDids, as: :call
 end

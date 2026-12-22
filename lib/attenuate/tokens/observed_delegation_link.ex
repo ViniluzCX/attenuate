@@ -8,6 +8,8 @@ defmodule Attenuate.Tokens.ObservedDelegationLink do
   """
   use Ecto.Schema
 
+  @type t :: %__MODULE__{}
+
   @primary_key {:jti, :string, autogenerate: false}
 
   schema "observed_delegation_links" do
