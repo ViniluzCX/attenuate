@@ -6,11 +6,10 @@
 
 use std::collections::BTreeMap;
 
-use crate::coverage::{valid_action, valid_resource};
 use crate::jws::{self, Decoded};
 use crate::limits::{MAX_CHAIN_DEPTH, MAX_TOKEN_BYTES};
 use crate::strict_json::Json;
-use crate::{Capability, Caveat, DenialReason, did_key};
+use crate::{Capability, DenialReason, did_key};
 
 use DenialReason::MalformedToken;
 
@@ -102,7 +101,7 @@ fn build_link(index: usize, layer: Decoded) -> Result<Link, DenialReason> {
     let capabilities = match claims.get("att").and_then(Json::as_array) {
         Some(items @ [_, ..]) => items
             .iter()
-            .map(parse_capability)
+            .map(Capability::from_json)
             .collect::<Result<Vec<_>, _>>()?,
         _ => return Err(MalformedToken),
     };
@@ -122,43 +121,8 @@ fn build_link(index: usize, layer: Decoded) -> Result<Link, DenialReason> {
     })
 }
 
-fn parse_capability(value: &Json) -> Result<Capability, DenialReason> {
-    let members = check_fields(value, &["with", "can", "caveats"])?;
-    let with = text(members, "with")?;
-    let can = text(members, "can")?;
-    if !valid_resource(with) || !valid_action(can) {
-        return Err(MalformedToken);
-    }
-
-    let caveats = members
-        .get("caveats")
-        .and_then(Json::as_array)
-        .ok_or(MalformedToken)?
-        .iter()
-        .map(parse_caveat)
-        .collect::<Result<Vec<_>, _>>()?;
-
-    Ok(Capability {
-        with: with.to_owned(),
-        can: can.to_owned(),
-        caveats,
-    })
-}
-
-fn parse_caveat(value: &Json) -> Result<Caveat, DenialReason> {
-    let members = check_fields(value, &["field", "op", "value"])?;
-    match (
-        members.get("field"),
-        members.get("op"),
-        members.get("value"),
-    ) {
-        (Some(field), Some(op), Some(value)) => Caveat::from_json(field, op, value),
-        _ => Err(MalformedToken),
-    }
-}
-
 /// An object with exactly these fields: none missing, none unknown.
-fn check_fields<'a>(
+pub(crate) fn check_fields<'a>(
     value: &'a Json,
     fields: &[&str],
 ) -> Result<&'a BTreeMap<String, Json>, DenialReason> {
@@ -170,7 +134,10 @@ fn check_fields<'a>(
         .ok_or(MalformedToken)
 }
 
-fn text<'a>(members: &'a BTreeMap<String, Json>, field: &str) -> Result<&'a str, DenialReason> {
+pub(crate) fn text<'a>(
+    members: &'a BTreeMap<String, Json>,
+    field: &str,
+) -> Result<&'a str, DenialReason> {
     members
         .get(field)
         .and_then(Json::as_str)
