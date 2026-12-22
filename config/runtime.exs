@@ -70,6 +70,18 @@ issuer_signing_seed =
 
 config :attenuate, :issuer_signing_seed, issuer_signing_seed
 
+# Protects issuing root tokens and revoking links.
+admin_api_key =
+  case System.get_env("ADMIN_API_KEY", "") do
+    key when byte_size(key) >= 32 ->
+      key
+
+    _ ->
+      raise "ADMIN_API_KEY must be set, with at least 32 characters. Generate one with: openssl rand -hex 32"
+  end
+
+config :attenuate, :admin_api_key, admin_api_key
+
 # The longest validity (expires_at - not_before) of a root token. 30 days.
 root_token_max_ttl_seconds =
   String.to_integer(System.get_env("ROOT_TOKEN_MAX_TTL_SECONDS", "2592000"))
