@@ -1,5 +1,8 @@
 defmodule Attenuate.Authorization.Steps.RecordDecision do
-  @moduledoc "Records the decision for audit. Runs for halted requests too."
+  @moduledoc """
+  Records the decision for audit. Denials are recorded too, so this step has no
+  `denial_reason` guard.
+  """
 
   alias Attenuate.Authorization.{AuthorizationDecision, Request}
   alias Attenuate.Repo
@@ -30,7 +33,7 @@ defmodule Attenuate.Authorization.Steps.RecordDecision do
 
   # Nothing is authorized without its audit record. A denial stays as it was.
   defp unrecorded(%Request{authorization_result: :accepted} = request),
-    do: Request.halt(%{request | granted_capability: nil}, :audit_unavailable)
+    do: Request.deny(%{request | granted_capability: nil}, :audit_unavailable)
 
   defp unrecorded(request), do: request
 end

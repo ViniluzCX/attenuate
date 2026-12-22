@@ -5,15 +5,15 @@ defmodule Attenuate.Tokens.Steps.RecordToken do
   alias Attenuate.Tokens.{Issuance, IssuedRootToken}
 
   @spec call(Issuance.t()) :: Issuance.t()
-  def call(%Issuance{halted?: true} = issuance), do: issuance
-
-  def call(issuance) do
+  def call(%Issuance{issuance_error: nil} = issuance) do
     # The token was just signed here, so its only link id can be trusted.
     case Native.chain_link_ids(issuance.token) do
       {:ok, [jti]} -> insert_token(%{issuance | jti: jti})
-      _ -> Issuance.halt(%{issuance | token: nil}, :signing_failed)
+      _ -> Issuance.refuse(%{issuance | token: nil}, :signing_failed)
     end
   end
+
+  def call(issuance), do: issuance
 
   defp insert_token(issuance) do
     Repo.insert!(%IssuedRootToken{

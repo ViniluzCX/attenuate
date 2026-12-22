@@ -24,14 +24,14 @@ defmodule Attenuate.TokensTest do
   defp issued, do: Repo.all(IssuedRootToken)
 
   defp assert_refused(issuance, issuance_error) do
-    assert %{issuance_error: ^issuance_error, halted?: true, token: nil} = issuance
+    assert %{issuance_error: ^issuance_error, token: nil} = issuance
     assert issued() == []
   end
 
   test "signs a token the verifier accepts and records it", context do
     issuance = issue(context)
 
-    assert %{halted?: false, issuance_error: nil} = issuance
+    assert %{issuance_error: nil} = issuance
 
     assert {:accepted, %{can: "transfer"}} =
              Native.verify_chain(
@@ -57,7 +57,7 @@ defmodule Attenuate.TokensTest do
   test "a validity of exactly the maximum is accepted", context do
     now = System.os_time(:second)
 
-    assert %{halted?: false} =
+    assert %{issuance_error: nil} =
              issue(context, %{"not_before" => now, "expires_at" => now + max_ttl()})
   end
 

@@ -5,15 +5,15 @@ defmodule Attenuate.Tokens.Steps.LoadAudience do
   alias Attenuate.Tokens.Issuance
 
   @spec call(Issuance.t()) :: Issuance.t()
-  def call(%Issuance{halted?: true} = issuance), do: issuance
-
-  def call(issuance) do
+  def call(%Issuance{issuance_error: nil} = issuance) do
     case Identities.identity_by_did(issuance.audience_did) do
-      nil -> Issuance.halt(issuance, :unknown_audience)
+      nil -> Issuance.refuse(issuance, :unknown_audience)
       audience -> %{issuance | audience: audience}
     end
   rescue
     error in [DBConnection.ConnectionError, Postgrex.Error] ->
       Issuance.store_unavailable(issuance, error)
   end
+
+  def call(issuance), do: issuance
 end

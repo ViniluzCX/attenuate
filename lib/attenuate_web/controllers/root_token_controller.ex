@@ -9,7 +9,7 @@ defmodule AttenuateWeb.RootTokenController do
     |> respond(conn)
   end
 
-  defp respond(%{halted?: false} = issuance, conn) do
+  defp respond(%{issuance_error: nil} = issuance, conn) do
     conn
     |> put_status(:created)
     |> json(%{

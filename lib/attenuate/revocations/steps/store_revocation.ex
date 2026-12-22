@@ -5,9 +5,7 @@ defmodule Attenuate.Revocations.Steps.StoreRevocation do
   alias Attenuate.Revocations.Queries.RevokedTokenLinkByJti
 
   @spec call(Revocation.t()) :: Revocation.t()
-  def call(%Revocation{halted?: true} = revocation), do: revocation
-
-  def call(revocation) do
+  def call(%Revocation{revocation_error: nil} = revocation) do
     revocation
     |> Map.take([:jti, :revoked_by_identity_id, :revocation_reason, :expires_at])
     |> RevokeLink.call()
@@ -20,6 +18,8 @@ defmodule Attenuate.Revocations.Steps.StoreRevocation do
       Revocation.store_unavailable(revocation, error)
   end
 
+  def call(revocation), do: revocation
+
   # A repeat also writes the cache again, in case the first write failed.
   defp revoked_before(revocation, %{errors: [jti: _]}) do
     link = RevokedTokenLinkByJti.call(revocation.jti)
@@ -30,5 +30,5 @@ defmodule Attenuate.Revocations.Steps.StoreRevocation do
 
   # The revoker was removed between the two steps.
   defp revoked_before(revocation, _changeset),
-    do: Revocation.halt(revocation, :unknown_revoker)
+    do: Revocation.refuse(revocation, :unknown_revoker)
 end

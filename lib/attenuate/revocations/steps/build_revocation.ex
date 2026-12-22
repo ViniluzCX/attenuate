@@ -24,11 +24,11 @@ defmodule Attenuate.Revocations.Steps.BuildRevocation do
 
     case valid? do
       true -> revocation
-      false -> Revocation.halt(revocation, :invalid_request)
+      false -> Revocation.refuse(revocation, :invalid_request)
     end
   end
 
-  def call(_params), do: Revocation.halt(%Revocation{}, :invalid_request)
+  def call(_params), do: Revocation.refuse(%Revocation{}, :invalid_request)
 
   # 16 bytes in base64url, canonical (section 4 of the spec).
   defp link_id?(jti) do

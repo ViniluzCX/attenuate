@@ -1,8 +1,8 @@
 defmodule Attenuate.Tokens.Issuance do
   @moduledoc """
   The issuance of a root token going through the pipeline of
-  `Attenuate.Tokens.IssueRootToken`. A step that fails marks it as `halted?` with
-  the `issuance_error`.
+  `Attenuate.Tokens.IssueRootToken`. A step that fails fills
+  `issuance_error`, and the following steps only work while it is `nil`.
 
   The signing key is never held here, so that it is never printed with it.
   """
@@ -23,18 +23,17 @@ defmodule Attenuate.Tokens.Issuance do
     # Result.
     token: nil,
     jti: nil,
-    issuance_error: nil,
-    halted?: false
+    issuance_error: nil
   ]
 
-  @spec halt(t(), atom()) :: t()
-  def halt(issuance, issuance_error),
-    do: %{issuance | issuance_error: issuance_error, halted?: true}
+  @spec refuse(t(), atom()) :: t()
+  def refuse(issuance, issuance_error),
+    do: %{issuance | issuance_error: issuance_error}
 
-  @doc "Halts for a failure of Postgres, which is logged."
+  @doc "Refuses for a failure of Postgres, which is logged."
   @spec store_unavailable(t(), Exception.t()) :: t()
   def store_unavailable(issuance, error) do
     Logger.error("root token not issued: #{Exception.message(error)}")
-    halt(issuance, :store_unavailable)
+    refuse(issuance, :store_unavailable)
   end
 end

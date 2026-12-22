@@ -29,7 +29,7 @@ defmodule Attenuate.AuthorizationTest do
   test "accepts a valid chain and records the decision", context do
     request = Authorization.authorize_request(params(context.token))
 
-    assert %{authorization_result: :accepted, denial_reason: nil, halted?: false} = request
+    assert %{authorization_result: :accepted, denial_reason: nil} = request
     assert request.granted_capability.can == "transfer"
 
     assert [decision] = decisions()
@@ -60,8 +60,7 @@ defmodule Attenuate.AuthorizationTest do
     assert %{
              authorization_result: :denied,
              denial_reason: :caveat_not_satisfied,
-             failed_link_index: 1,
-             halted?: true
+             failed_link_index: 1
            } = request
 
     assert [%{denial_reason: "caveat_not_satisfied", failed_link_index: 1}] = decisions()

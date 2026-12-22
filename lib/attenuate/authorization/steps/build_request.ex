@@ -28,9 +28,9 @@ defmodule Attenuate.Authorization.Steps.BuildRequest do
     |> Storable.storable?()
     |> case do
       true -> request
-      false -> Request.halt(request, :invalid_request)
+      false -> Request.deny(request, :invalid_request)
     end
   end
 
-  def call(_params), do: Request.halt(%Request{}, :invalid_request)
+  def call(_params), do: Request.deny(%Request{}, :invalid_request)
 end
