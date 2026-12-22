@@ -67,6 +67,15 @@ if config_env() == :prod do
 
   maybe_ipv6 = if System.get_env("ECTO_IPV6") in ~w(true 1), do: [:inet6], else: []
 
+  redis_url =
+    System.get_env("REDIS_URL") ||
+      raise """
+      environment variable REDIS_URL is missing.
+      For example: redis://HOST:6379/0
+      """
+
+  config :attenuate, :redis_url, redis_url
+
   config :attenuate, Attenuate.Repo,
     # ssl: true,
     url: database_url,

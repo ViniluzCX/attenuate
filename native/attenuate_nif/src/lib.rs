@@ -6,12 +6,13 @@
 use std::panic::{self, AssertUnwindSafe};
 
 use attenuate_core::{
-    Capability, Caveat, Condition, Context, ContextValue, Decision, Request, Scalar, verify,
+    Capability, Caveat, Condition, Context, ContextValue, Decision, Request, Scalar, parse, verify,
 };
 use rustler::{Atom, Binary, Encoder, Env, MapIterator, Term};
 
 mod atoms {
     rustler::atoms! {
+        ok,
         accepted,
         denied,
         error,
@@ -69,6 +70,27 @@ fn verify_chain<'a>(
         .ok()
         .and_then(|decision| encode_decision(env, decision))
         .unwrap_or_else(|| (atoms::error(), atoms::internal_failure()).encode(env))
+}
+
+/// The `jti` of each link, from the root to the leaf, read by the strict parser.
+///
+/// NOT TRUSTED: no signature is checked here. These values serve only to look up
+/// revocation before `verify_chain`, and say nothing about who issued the token.
+/// An unreadable token has none, and `verify_chain` denies it.
+#[rustler::nif(schedule = "DirtyCpu")]
+fn chain_link_ids<'a>(env: Env<'a>, token: Term<'a>) -> Term<'a> {
+    let Ok(token) = token.decode::<Binary>() else {
+        return (atoms::error(), atoms::invalid_argument()).encode(env);
+    };
+    let token = std::str::from_utf8(token.as_slice()).unwrap_or_default();
+
+    panic::catch_unwind(|| {
+        parse(token)
+            .map(|links| links.into_iter().map(|link| link.token_id).collect())
+            .unwrap_or_else(|_| Vec::<String>::new())
+    })
+    .map(|ids| (atoms::ok(), ids).encode(env))
+    .unwrap_or_else(|_| (atoms::error(), atoms::internal_failure()).encode(env))
 }
 
 fn decode_input(

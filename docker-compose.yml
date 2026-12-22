@@ -1,4 +1,4 @@
-# Local development database. Credentials come from .env (see .env.example).
+# Local development database and cache. Credentials come from .env (see .env.example).
 services:
   postgres:
     image: postgres:18-alpine
@@ -15,5 +15,21 @@ services:
       timeout: 3s
       retries: 15
 
+  # Cache of revoked links. Postgres (revoked_token_links) is the source of truth;
+  # AOF only spares the cache from being lost on a restart.
+  redis:
+    image: redis:8-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
 volumes:
   postgres_data:
+  redis_data:

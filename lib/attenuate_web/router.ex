@@ -7,6 +7,8 @@ defmodule AttenuateWeb.Router do
 
   scope "/api", AttenuateWeb do
     pipe_through :api
+
+    post "/authorizations/verify", AuthorizationController, :verify
   end
 
   # Enable LiveDashboard and Swoosh mailbox preview in development
