@@ -22,6 +22,9 @@ config :attenuate, AttenuateWeb.Endpoint,
   pubsub_server: Attenuate.PubSub,
   live_view: [signing_salt: "+k99hJ0Z"]
 
+# Languages of the web interface.
+config :attenuate, AttenuateWeb.Gettext, locales: ~w(en pt_BR), default_locale: "en"
+
 # Configure the mailer
 #
 # By default it uses the "Local" adapter which stores the emails

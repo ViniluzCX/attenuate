@@ -37,7 +37,7 @@ msgstr ""
 msgid "All"
 msgstr ""
 
-#: lib/attenuate_web/dashboard_layout.ex:14
+#: lib/attenuate_web/dashboard_layout.ex:16
 #, elixir-autogen, elixir-format
 msgid "Attenuate dashboard"
 msgstr ""
@@ -273,4 +273,9 @@ msgstr ""
 #: lib/attenuate_web/live/decision_list_live.ex:130
 #, elixir-autogen, elixir-format
 msgid "View"
+msgstr ""
+
+#: lib/attenuate_web/dashboard_layout.ex:34
+#, elixir-autogen, elixir-format
+msgid "Language"
 msgstr ""
