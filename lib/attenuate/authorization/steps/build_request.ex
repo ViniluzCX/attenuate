@@ -6,9 +6,11 @@ defmodule Attenuate.Authorization.Steps.BuildRequest do
   @spec call(map()) :: Request.t()
   def call(params) do
     params
-    |> Input.cast_params()
+    |> cast_request_params()
     |> build_request()
   end
+
+  defp cast_request_params(params), do: Input.cast_params(params)
 
   defp build_request({:ok, input}) do
     %Request{

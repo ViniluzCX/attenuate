@@ -13,7 +13,7 @@ defmodule Attenuate.Revocations.RevokeLink do
   def call(revocation) do
     revocation
     |> insert_revoked_token_link()
-    |> cache_recorded_revocation(revocation.expires_at)
+    |> cache_recorded_revocation(revocation)
   end
 
   defp insert_revoked_token_link(revocation) do
@@ -28,10 +28,10 @@ defmodule Attenuate.Revocations.RevokeLink do
     |> Repo.insert()
   end
 
-  defp cache_recorded_revocation({:ok, link}, expires_at) do
-    :ok = Cache.put(link.jti, expires_at)
+  defp cache_recorded_revocation({:ok, link}, revocation) do
+    :ok = Cache.put(link.jti, revocation.expires_at)
     {:ok, link}
   end
 
-  defp cache_recorded_revocation(error, _expires_at), do: error
+  defp cache_recorded_revocation(error, _revocation), do: error
 end
