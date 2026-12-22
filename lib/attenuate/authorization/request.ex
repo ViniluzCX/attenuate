@@ -1,8 +1,8 @@
 defmodule Attenuate.Authorization.Request do
   @moduledoc """
   An authorization request going through the pipeline of
-  `Attenuate.Authorization`. A step that fails marks it as `halted?` with the
-  `denial_reason`.
+  `Attenuate.Authorization.AuthorizeRequest`. A step that fails marks it as
+  `halted?` with the `denial_reason`.
   """
 
   @type t :: %__MODULE__{}
@@ -30,4 +30,10 @@ defmodule Attenuate.Authorization.Request do
     granted_capability: nil,
     halted?: false
   ]
+
+  @doc "Denies the request and stops the pipeline."
+  @spec halt(t(), atom()) :: t()
+  def halt(request, denial_reason) do
+    %{request | authorization_result: :denied, denial_reason: denial_reason, halted?: true}
+  end
 end

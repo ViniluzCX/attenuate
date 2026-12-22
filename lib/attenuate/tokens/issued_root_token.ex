@@ -4,6 +4,8 @@ defmodule Attenuate.Tokens.IssuedRootToken do
 
   alias Attenuate.Identities.Identity
 
+  @type t :: %__MODULE__{}
+
   @primary_key {:jti, :string, autogenerate: false}
 
   @foreign_key_type :binary_id
