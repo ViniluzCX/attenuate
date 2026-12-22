@@ -93,10 +93,16 @@ defmodule Keys do
     seed = :crypto.hash(:sha256, "attenuate-test-vector-key:" <> label)
     {pub, priv} = :crypto.generate_key(:eddsa, :ed25519, seed)
     ^priv = seed
+    identity = public_identity(pub)
+    true = String.starts_with?(identity.did, "did:key:z6Mk")
+    Map.merge(identity, %{key_label: label, seed: seed, pub: pub, priv: priv})
+  end
+
+  # The did:key and kid of any 32 public key bytes, usable or not.
+  def public_identity(pub) do
     fragment = "z" <> base58(<<0xED, 0x01>> <> pub)
     did = "did:key:" <> fragment
-    true = String.starts_with?(did, "did:key:z6Mk")
-    %{key_label: label, seed: seed, pub: pub, priv: priv, did: did, kid: did <> "#" <> fragment}
+    %{did: did, kid: did <> "#" <> fragment}
   end
 
   def sign(key, msg), do: :crypto.sign(:eddsa, :none, msg, [key.priv, :ed25519])
@@ -128,6 +134,9 @@ defmodule Gen do
   @docs "file:///home/ana/docs/"
   @api "https://api.internal.example/reports/"
   @recipients ["ana@example.com", "shop@example.com", "bakery@example.com"]
+
+  # The identity point of Ed25519: a public key of order 1. It has no private key.
+  @identity_point <<1, 0::248>>
 
   # ---------------------------------------------------------------- utilities
 
@@ -334,7 +343,9 @@ defmodule Gen do
   # ------------------------------------------------------------------ vectors
 
   def run do
-    Process.put(:keys, Map.new(@labels, &{&1, Keys.derive(&1)}))
+    keys = Map.new(@labels, &{&1, Keys.derive(&1)})
+    # Not in @labels, so it is not listed in keys.json.
+    Process.put(:keys, Map.put(keys, "small_order", Keys.public_identity(@identity_point)))
     dir = Path.expand("../vectors", __DIR__)
     File.mkdir_p!(dir)
     for f <- Path.wildcard(Path.join(dir, "{accepted,denied}-*.json")), do: File.rm!(f)
@@ -512,6 +523,31 @@ defmodule Gen do
       request: ok_req,
       result: :denied,
       reason: "invalid_header",
+      index: 1
+    })
+
+    # Forged link: with the identity point as the public key, the signature
+    # R = identity point, S = 0 satisfies non-strict verification for any message.
+    # No private key takes part.
+    weak_root = build(root("issuer", "small_order", "api-root", [api_root_cap()]), [])
+    weak_link = child("small_order", "bob", "api-l1", [api_child_cap()])
+
+    forged =
+      b64(Json.encode(Json.obj(header_pairs("small_order")))) <>
+        "." <>
+        b64(Json.encode(Json.obj(claim_pairs(weak_link, [weak_root])))) <>
+        "." <> b64(@identity_point <> <<0::256>>)
+
+    emit(dir, "denied-small-order-key-internal-api", %{
+      domain: "internal_api",
+      description:
+        "The root delegates to the did:key of the identity point, a public key of order 1, and the next link " <>
+          "is forged with the signature R = identity point, S = 0, without any private key. Non-strict " <>
+          "verification accepts it; strict verification (section 3) must reject it.",
+      token: forged,
+      request: api_req(api_ctx_ok()),
+      result: :denied,
+      reason: "invalid_signature",
       index: 1
     })
 

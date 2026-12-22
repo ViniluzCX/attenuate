@@ -4,7 +4,7 @@ defmodule Attenuate.VectorsTest do
   alias Attenuate.Vectors
 
   test "every vector file is loaded" do
-    assert length(Vectors.paths()) >= 43
+    assert length(Vectors.paths()) >= 44
   end
 
   for path <- Vectors.paths() do

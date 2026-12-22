@@ -1,0 +1,20 @@
+{
+  "vector_id": "denied-small-order-key-internal-api",
+  "vector_description": "The root delegates to the did:key of the identity point, a public key of order 1, and the next link is forged with the signature R = identity point, S = 0, without any private key. Non-strict verification accepts it; strict verification (section 3) must reject it.",
+  "example_domain": "internal_api",
+  "verification_time": 1798000000,
+  "trusted_root_issuers": ["did:key:z6MkuvJpiLCAs6NUZMcEmzJFcyMG7CQRnxm6JkC89Zhdvb3x"],
+  "revoked_jtis": [],
+  "token": "eyJhbGciOiJFZERTQSIsInR5cCI6ImNhcCtqd3QiLCJraWQiOiJkaWQ6a2V5Ono2TWtlWEFURWp5WEVOekJYQnhnQzVFSGsySkU1YXFkN3FNR0d0RHBMVUgxZTJTaiN6Nk1rZVhBVEVqeVhFTnpCWEJ4Z0M1RUhrMkpFNWFxZDdxTUdHdERwTFVIMWUyU2oifQ.eyJpc3MiOiJkaWQ6a2V5Ono2TWtlWEFURWp5WEVOekJYQnhnQzVFSGsySkU1YXFkN3FNR0d0RHBMVUgxZTJTaiIsImF1ZCI6ImRpZDprZXk6ejZNa2puVFR6a2hKOUxrUmZKejRpNmlSa01LZ0VFekg5TkdBZzFoWVhjMnFIcHZvIiwibmJmIjoxNzk3OTk5NDAwLCJleHAiOjE3OTgwMDM2MDAsImp0aSI6IjFWVVpTdzRoSzFhVHp5YTZYMjA1T1EiLCJhdHQiOlt7IndpdGgiOiJodHRwczovL2FwaS5pbnRlcm5hbC5leGFtcGxlL3JlcG9ydHMvIiwiY2FuIjoicmVwb3J0cy9yZWFkIiwiY2F2ZWF0cyI6W3siZmllbGQiOiJ0ZW5hbnRfaWQiLCJvcCI6ImVxIiwidmFsdWUiOiJ0LTQyIn0seyJmaWVsZCI6Imh0dHBfbWV0aG9kIiwib3AiOiJpbiIsInZhbHVlIjpbIkdFVCJdfV19XSwicHJmIjpbImV5SmhiR2NpT2lKRlpFUlRRU0lzSW5SNWNDSTZJbU5oY0N0cWQzUWlMQ0pyYVdRaU9pSmthV1E2YTJWNU9ubzJUV3QxZGtwd2FVeERRWE0yVGxWYVRXTkZiWHBLUm1ONVRVYzNRMUZTYm5odE5rcHJRemc1V21oa2RtSXplQ042TmsxcmRYWktjR2xNUTBGek5rNVZXazFqUlcxNlNrWmplVTFITjBOUlVtNTRiVFpLYTBNNE9WcG9aSFppTTNnaWZRLmV5SnBjM01pT2lKa2FXUTZhMlY1T25vMlRXdDFka3B3YVV4RFFYTTJUbFZhVFdORmJYcEtSbU41VFVjM1ExRlNibmh0TmtwclF6ZzVXbWhrZG1JemVDSXNJbUYxWkNJNkltUnBaRHByWlhrNmVqWk5hMlZZUVZSRmFubFlSVTU2UWxoQ2VHZEROVVZJYXpKS1JUVmhjV1EzY1UxSFIzUkVjRXhWU0RGbE1sTnFJaXdpYm1KbUlqb3hOemszT1RrMk5EQXdMQ0psZUhBaU9qRTNPVGcyTURRNE1EQXNJbXAwYVNJNklqQnFRblJ3UkdSNk9VZzFUSGh6ZVUxdFQyNW5aMEVpTENKaGRIUWlPbHQ3SW5kcGRHZ2lPaUpvZEhSd2N6b3ZMMkZ3YVM1cGJuUmxjbTVoYkM1bGVHRnRjR3hsTDNKbGNHOXlkSE12SWl3aVkyRnVJam9pS2lJc0ltTmhkbVZoZEhNaU9sdDdJbVpwWld4a0lqb2lkR1Z1WVc1MFgybGtJaXdpYjNBaU9pSmxjU0lzSW5aaGJIVmxJam9pZEMwME1pSjlMSHNpWm1sbGJHUWlPaUpvZEhSd1gyMWxkR2h2WkNJc0ltOXdJam9pYVc0aUxDSjJZV3gxWlNJNld5SkhSVlFpTENKUVQxTlVJbDE5WFgxZExDSndjbVlpT2x0ZGZRLjEwQUY3R19JS1dHVmdFUGRUS3AwMDlSNHJra0VSWlVNQnIweGk3T0lhSWwwVk5IeUxyOWVwQWo3WGZyclZkODdSRWR4OVgtbGdQV2NtZUJiR0tTbEN3Il19.AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+  "request": {
+    "requested_resource": "https://api.internal.example/reports/monthly",
+    "requested_action": "reports/read",
+    "request_context": {
+      "tenant_id": "t-42",
+      "http_method": "GET"
+    }
+  },
+  "expected_authorization_result": "denied",
+  "expected_denial_reason": "invalid_signature",
+  "expected_failed_link_index": 1
+}
