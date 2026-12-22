@@ -1,6 +1,3 @@
-# Roda todos os testes em cada pull request para a main e em cada push na main.
-# Os nomes dos jobs (Rust, Elixir, Vetores) são os checks exigidos pelas regras
-# da branch main no GitHub: se renomear um job, atualize a regra também.
 name: CI
 
 on:
