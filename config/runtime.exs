@@ -57,6 +57,29 @@ if config_env() in [:dev, :test] do
   config :attenuate, AttenuateWeb.Endpoint, secret_key_base: fetch_secret.("SECRET_KEY_BASE")
 end
 
+# The private key that signs root tokens, as a 32 byte Ed25519 seed in hex. It
+# never comes from the database or from a request.
+issuer_signing_seed =
+  case Base.decode16(System.get_env("ISSUER_SIGNING_SEED", ""), case: :mixed) do
+    {:ok, <<seed::binary-size(32)>>} ->
+      seed
+
+    _ ->
+      raise "ISSUER_SIGNING_SEED must be set to 64 hexadecimal digits. Generate one with: openssl rand -hex 32"
+  end
+
+config :attenuate, :issuer_signing_seed, issuer_signing_seed
+
+# The longest validity (expires_at - not_before) of a root token. 30 days.
+root_token_max_ttl_seconds =
+  String.to_integer(System.get_env("ROOT_TOKEN_MAX_TTL_SECONDS", "2592000"))
+
+if root_token_max_ttl_seconds <= 0 do
+  raise "ROOT_TOKEN_MAX_TTL_SECONDS must be a positive number of seconds"
+end
+
+config :attenuate, :root_token_max_ttl_seconds, root_token_max_ttl_seconds
+
 if config_env() == :prod do
   database_url =
     System.get_env("DATABASE_URL") ||

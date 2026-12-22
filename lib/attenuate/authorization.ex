@@ -18,7 +18,7 @@ defmodule Attenuate.Authorization do
   """
 
   alias Attenuate.Authorization.{AuthorizationDecision, Request}
-  alias Attenuate.{Identities, Native, Repo, Revocations}
+  alias Attenuate.{Identities, Native, Repo, Revocations, Storable}
 
   require Logger
 
@@ -56,7 +56,7 @@ defmodule Attenuate.Authorization do
 
     params
     |> Map.take(["requested_resource", "requested_action", "request_context"])
-    |> storable?()
+    |> Storable.storable?()
     |> case do
       true -> request
       false -> halt(request, :invalid_request)
@@ -64,15 +64,6 @@ defmodule Attenuate.Authorization do
   end
 
   defp build_request(_params), do: halt(%Request{}, :invalid_request)
-
-  # Postgres stores no NUL character: such a request could not be audited.
-  defp storable?(text) when is_binary(text), do: not String.contains?(text, <<0>>)
-  defp storable?(list) when is_list(list), do: Enum.all?(list, &storable?/1)
-
-  defp storable?(map) when is_map(map),
-    do: Enum.all?(map, fn {key, value} -> storable?(key) and storable?(value) end)
-
-  defp storable?(_other), do: true
 
   defp load_trusted_issuers(%Request{halted?: true} = request), do: request
 

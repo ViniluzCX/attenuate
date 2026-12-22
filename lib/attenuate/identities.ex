@@ -12,6 +12,23 @@ defmodule Attenuate.Identities do
   """
   @spec trusted_root_issuer_dids() :: [String.t()]
   def trusted_root_issuer_dids do
+    trusted_root_issuers()
+    |> select([identity], identity.did)
+    |> Repo.all()
+  end
+
+  @doc "The identity of `did` if it is accepted as the issuer of a root token."
+  @spec trusted_root_issuer(String.t()) :: Identity.t() | nil
+  def trusted_root_issuer(did) do
+    trusted_root_issuers()
+    |> where([identity], identity.did == ^did)
+    |> Repo.one()
+  end
+
+  @spec identity_by_did(String.t()) :: Identity.t() | nil
+  def identity_by_did(did), do: Repo.get_by(Identity, did: did)
+
+  defp trusted_root_issuers do
     revoked_own_key =
       from key in IdentitySigningKey,
         where: key.identity_id == parent_as(:identity).id,
@@ -25,12 +42,9 @@ defmodule Attenuate.Identities do
               parent_as(:identity).did
             )
 
-    Repo.all(
-      from identity in Identity,
-        as: :identity,
-        where: identity.identity_type == :issuer,
-        where: not exists(revoked_own_key),
-        select: identity.did
-    )
+    from identity in Identity,
+      as: :identity,
+      where: identity.identity_type == :issuer,
+      where: not exists(revoked_own_key)
   end
 end
