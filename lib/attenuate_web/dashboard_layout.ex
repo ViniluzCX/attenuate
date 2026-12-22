@@ -1,12 +1,14 @@
 defmodule AttenuateWeb.DashboardLayout do
-  @moduledoc "The HTML document around the dashboard."
+  @moduledoc "The HTML document around the dashboard and what every screen shows."
 
   use AttenuateWeb, :html
+
+  alias AttenuateWeb.DashboardLocale
 
   def root(assigns) do
     ~H"""
     <!DOCTYPE html>
-    <html lang={Gettext.get_locale(AttenuateWeb.Gettext)}>
+    <html lang={html_language()}>
       <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -26,4 +28,29 @@ defmodule AttenuateWeb.DashboardLayout do
     </html>
     """
   end
+
+  def app(assigns) do
+    ~H"""
+    <nav class="languages" aria-label={dgettext("dashboard", "Language")}>
+      <a
+        :for={locale <- DashboardLocale.locales()}
+        id={"language-#{locale}"}
+        href={~p"/dashboard/locale/#{locale}?#{[return_to: @current_path]}"}
+        aria-current={locale == current_locale() && "true"}
+      >
+        {language_name(locale)}
+      </a>
+    </nav>
+    {@inner_content}
+    """
+  end
+
+  defp current_locale, do: Gettext.get_locale(AttenuateWeb.Gettext)
+
+  # "pt_BR" is "pt-BR" in HTML.
+  defp html_language, do: String.replace(current_locale(), "_", "-")
+
+  # A language is named in itself, whatever the one on screen: not translated.
+  defp language_name("en"), do: "English"
+  defp language_name("pt_BR"), do: "Português"
 end

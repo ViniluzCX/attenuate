@@ -1,0 +1,281 @@
+## "msgid"s in this file come from POT (.pot) files.
+###
+### Do not add, change, or remove "msgid"s manually here as
+### they're tied to the ones in the corresponding POT file
+### (with the same domain).
+###
+### Use "mix gettext.extract --merge" or "mix gettext.merge"
+### to merge POT files into PO files.
+msgid ""
+msgstr ""
+"Language: pt_BR\n"
+"Plural-Forms: nplurals=2; plural=(n>1);\n"
+
+#: lib/attenuate_web/live/decision_labels.ex:9
+#, elixir-autogen, elixir-format
+msgid "Accepted"
+msgstr "Aceita"
+
+#: lib/attenuate_web/live/decision_detail_live.ex:58
+#, elixir-autogen, elixir-format
+msgid "Accepted decision"
+msgstr "Decisão aceita"
+
+#: lib/attenuate_web/live/decision_list_live.ex:90
+#, elixir-autogen, elixir-format
+msgid "Accepted only"
+msgstr "Só aceitas"
+
+#: lib/attenuate_web/live/decision_detail_live.ex:45
+#: lib/attenuate_web/live/decision_list_live.ex:115
+#, elixir-autogen, elixir-format
+msgid "Action"
+msgstr "Ação"
+
+#: lib/attenuate_web/live/decision_list_live.ex:88
+#, elixir-autogen, elixir-format
+msgid "All"
+msgstr "Todas"
+
+#: lib/attenuate_web/dashboard_layout.ex:16
+#, elixir-autogen, elixir-format
+msgid "Attenuate dashboard"
+msgstr "Painel do Attenuate"
+
+#: lib/attenuate_web/live/decision_labels.ex:56
+#, elixir-autogen, elixir-format
+msgid "Audit unavailable"
+msgstr "Auditoria indisponível"
+
+#: lib/attenuate_web/live/decision_list_live.ex:85
+#, elixir-autogen, elixir-format
+msgid "Authorization decisions"
+msgstr "Decisões de autorização"
+
+#: lib/attenuate_web/live/decision_detail_live.ex:64
+#, elixir-autogen, elixir-format
+msgid "Back to decisions"
+msgstr "Voltar para as decisões"
+
+#: lib/attenuate_web/live/decision_labels.ex:42
+#, elixir-autogen, elixir-format
+msgid "Capability not granted"
+msgstr "Capacidade não concedida"
+
+#: lib/attenuate_web/live/decision_labels.ex:25
+#, elixir-autogen, elixir-format
+msgid "Capability widened"
+msgstr "Capacidade ampliada"
+
+#: lib/attenuate_web/live/decision_labels.ex:45
+#, elixir-autogen, elixir-format
+msgid "Caveat field missing"
+msgstr "Campo do caveat ausente"
+
+#: lib/attenuate_web/live/decision_labels.ex:48
+#, elixir-autogen, elixir-format
+msgid "Caveat not satisfied"
+msgstr "Caveat não atendido"
+
+#: lib/attenuate_web/live/decision_labels.ex:26
+#, elixir-autogen, elixir-format
+msgid "Caveat removed"
+msgstr "Caveat removido"
+
+#: lib/attenuate_web/live/decision_labels.ex:27
+#, elixir-autogen, elixir-format
+msgid "Caveat widened"
+msgstr "Caveat ampliado"
+
+#: lib/attenuate_web/live/decision_detail_live.ex:49
+#, elixir-autogen, elixir-format
+msgid "Chain hash"
+msgstr "Chain hash"
+
+#: lib/attenuate_web/live/decision_labels.ex:15
+#, elixir-autogen, elixir-format
+msgid "Chain too deep"
+msgstr "Cadeia longa demais"
+
+#: lib/attenuate_web/live/decision_detail_live.ex:41
+#: lib/attenuate_web/live/decision_list_live.ex:111
+#, elixir-autogen, elixir-format
+msgid "Date (UTC)"
+msgstr "Data (UTC)"
+
+#: lib/attenuate_web/live/decision_detail_live.ex:19
+#, elixir-autogen, elixir-format
+msgid "Decision not found"
+msgstr "Decisão não encontrada"
+
+#: lib/attenuate_web/live/decision_detail_live.ex:30
+#: lib/attenuate_web/live/decision_list_live.ex:113
+#, elixir-autogen, elixir-format
+msgid "Denial reason"
+msgstr "Motivo da negação"
+
+#: lib/attenuate_web/live/decision_labels.ex:10
+#, elixir-autogen, elixir-format
+msgid "Denied"
+msgstr "Negada"
+
+#: lib/attenuate_web/live/decision_detail_live.ex:59
+#, elixir-autogen, elixir-format
+msgid "Denied decision"
+msgstr "Decisão negada"
+
+#: lib/attenuate_web/live/decision_list_live.ex:93
+#, elixir-autogen, elixir-format
+msgid "Denied only"
+msgstr "Só negadas"
+
+#: lib/attenuate_web/live/decision_labels.ex:30
+#, elixir-autogen, elixir-format
+msgid "Expires after its parent"
+msgstr "Expira depois do elo pai"
+
+#: lib/attenuate_web/live/decision_detail_live.ex:35
+#, elixir-autogen, elixir-format
+msgid "Failed link"
+msgstr "Elo que falhou"
+
+#: lib/attenuate_web/live/decision_labels.ex:16
+#, elixir-autogen, elixir-format
+msgid "Invalid header"
+msgstr "Cabeçalho inválido"
+
+#: lib/attenuate_web/live/decision_labels.ex:17
+#, elixir-autogen, elixir-format
+msgid "Invalid signature"
+msgstr "Assinatura inválida"
+
+#: lib/attenuate_web/live/decision_labels.ex:23
+#, elixir-autogen, elixir-format
+msgid "Issuer is not the parent's audience"
+msgstr "Emissor não é o destinatário do elo pai"
+
+#: lib/attenuate_web/live/decision_detail_live.ex:47
+#, elixir-autogen, elixir-format
+msgid "Leaf token id (jti)"
+msgstr "ID do token folha (jti)"
+
+#: lib/attenuate_web/live/decision_labels.ex:68
+#, elixir-autogen, elixir-format
+msgid "Link %{index} (delegated)"
+msgstr "Elo %{index} (delegado)"
+
+#: lib/attenuate_web/live/decision_labels.ex:65
+#, elixir-autogen, elixir-format
+msgid "Link %{index} (root)"
+msgstr "Elo %{index} (raiz)"
+
+#: lib/attenuate_web/live/decision_labels.ex:14
+#, elixir-autogen, elixir-format
+msgid "Malformed caveat"
+msgstr "Caveat malformado"
+
+#: lib/attenuate_web/live/decision_labels.ex:12
+#, elixir-autogen, elixir-format
+msgid "Malformed token"
+msgstr "Token malformado"
+
+#: lib/attenuate_web/live/decision_list_live.ex:139
+#, elixir-autogen, elixir-format
+msgid "Newer"
+msgstr "Mais recentes"
+
+#: lib/attenuate_web/live/decision_list_live.ex:105
+#, elixir-autogen, elixir-format
+msgid "No decisions to show."
+msgstr "Nenhuma decisão para mostrar."
+
+#: lib/attenuate_web/live/decision_labels.ex:64
+#, elixir-autogen, elixir-format
+msgid "No specific link"
+msgstr "Nenhum elo específico"
+
+#: lib/attenuate_web/live/decision_list_live.ex:146
+#, elixir-autogen, elixir-format
+msgid "Older"
+msgstr "Mais antigas"
+
+#: lib/attenuate_web/live/decision_detail_live.ex:53
+#, elixir-autogen, elixir-format
+msgid "Request context"
+msgstr "Contexto do pedido"
+
+#: lib/attenuate_web/live/decision_detail_live.ex:43
+#: lib/attenuate_web/live/decision_list_live.ex:114
+#, elixir-autogen, elixir-format
+msgid "Resource"
+msgstr "Recurso"
+
+#: lib/attenuate_web/live/decision_list_live.ex:112
+#, elixir-autogen, elixir-format
+msgid "Result"
+msgstr "Resultado"
+
+#: lib/attenuate_web/live/decision_labels.ex:51
+#, elixir-autogen, elixir-format
+msgid "Revocation store unavailable"
+msgstr "Armazenamento de revogações indisponível"
+
+#: lib/attenuate_web/live/decision_list_live.ex:100
+#, elixir-autogen, elixir-format
+msgid "Show the newest"
+msgstr "Mostrar as mais recentes"
+
+#: lib/attenuate_web/live/decision_list_live.ex:98
+#, elixir-autogen, elixir-format
+msgid "There are new decisions."
+msgstr "Há decisões novas."
+
+#: lib/attenuate_web/live/decision_labels.ex:38
+#, elixir-autogen, elixir-format
+msgid "Token expired"
+msgstr "Token expirado"
+
+#: lib/attenuate_web/live/decision_labels.ex:36
+#, elixir-autogen, elixir-format
+msgid "Token not yet valid"
+msgstr "Token ainda não válido"
+
+#: lib/attenuate_web/live/decision_labels.ex:39
+#, elixir-autogen, elixir-format
+msgid "Token revoked"
+msgstr "Token revogado"
+
+#: lib/attenuate_web/live/decision_labels.ex:54
+#, elixir-autogen, elixir-format
+msgid "Trusted issuers unavailable"
+msgstr "Emissores confiáveis indisponíveis"
+
+#: lib/attenuate_web/live/decision_labels.ex:13
+#, elixir-autogen, elixir-format
+msgid "Unknown operator"
+msgstr "Operador desconhecido"
+
+#: lib/attenuate_web/live/decision_labels.ex:20
+#, elixir-autogen, elixir-format
+msgid "Untrusted root issuer"
+msgstr "Emissor raiz não confiável"
+
+#: lib/attenuate_web/live/decision_labels.ex:33
+#, elixir-autogen, elixir-format
+msgid "Valid before its parent"
+msgstr "Válido antes do elo pai"
+
+#: lib/attenuate_web/live/decision_labels.ex:59
+#, elixir-autogen, elixir-format
+msgid "Verification failed"
+msgstr "Falha na verificação"
+
+#: lib/attenuate_web/live/decision_list_live.ex:130
+#, elixir-autogen, elixir-format
+msgid "View"
+msgstr "Ver"
+
+#: lib/attenuate_web/dashboard_layout.ex:34
+#, elixir-autogen, elixir-format
+msgid "Language"
+msgstr "Idioma"

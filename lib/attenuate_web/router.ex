@@ -13,6 +13,7 @@ defmodule AttenuateWeb.Router do
     plug :accepts, ["html"]
     plug :fetch_session
     plug AttenuateWeb.Plugs.RequireDashboardBasicAuth
+    plug AttenuateWeb.Plugs.SetDashboardLocale
     plug :fetch_live_flash
     plug :put_root_layout, html: {AttenuateWeb.DashboardLayout, :root}
     plug :protect_from_forgery
@@ -22,7 +23,11 @@ defmodule AttenuateWeb.Router do
   scope "/dashboard", AttenuateWeb do
     pipe_through :dashboard
 
-    live_session :dashboard, on_mount: AttenuateWeb.RequireDashboardSession do
+    get "/locale/:locale", DashboardLocaleController, :update
+
+    live_session :dashboard,
+      on_mount: [AttenuateWeb.RequireDashboardSession, AttenuateWeb.SetDashboardLiveLocale],
+      layout: {AttenuateWeb.DashboardLayout, :app} do
       live "/decisions", DecisionListLive
       live "/decisions/:id", DecisionDetailLive
     end
