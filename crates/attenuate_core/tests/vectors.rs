@@ -57,7 +57,7 @@ fn context(value: &Value) -> Context {
 #[test]
 fn every_vector_reaches_the_expected_result() {
     let vectors = vectors();
-    assert!(vectors.len() >= 43, "only {} vectors found", vectors.len());
+    assert!(vectors.len() >= 44, "only {} vectors found", vectors.len());
 
     let mut mismatches = Vec::new();
     for (name, vector) in &vectors {
