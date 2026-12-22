@@ -16,7 +16,7 @@ msgstr ""
 msgid "Accepted"
 msgstr ""
 
-#: lib/attenuate_web/live/decision_detail_live.ex:121
+#: lib/attenuate_web/live/decision_detail_live.ex:161
 #, elixir-autogen, elixir-format
 msgid "Accepted decision"
 msgstr ""
@@ -26,7 +26,7 @@ msgstr ""
 msgid "Accepted only"
 msgstr ""
 
-#: lib/attenuate_web/live/decision_detail_live.ex:61
+#: lib/attenuate_web/live/decision_detail_live.ex:66
 #: lib/attenuate_web/live/decision_list_live.ex:115
 #, elixir-autogen, elixir-format
 msgid "Action"
@@ -52,7 +52,7 @@ msgstr ""
 msgid "Authorization decisions"
 msgstr ""
 
-#: lib/attenuate_web/live/decision_detail_live.ex:127
+#: lib/attenuate_web/live/decision_detail_live.ex:167
 #: lib/attenuate_web/live/root_token_tree_live.ex:72
 #, elixir-autogen, elixir-format
 msgid "Back to decisions"
@@ -88,7 +88,7 @@ msgstr ""
 msgid "Caveat widened"
 msgstr ""
 
-#: lib/attenuate_web/live/decision_detail_live.ex:65
+#: lib/attenuate_web/live/decision_detail_live.ex:70
 #, elixir-autogen, elixir-format
 msgid "Chain hash"
 msgstr ""
@@ -98,18 +98,18 @@ msgstr ""
 msgid "Chain too deep"
 msgstr ""
 
-#: lib/attenuate_web/live/decision_detail_live.ex:57
+#: lib/attenuate_web/live/decision_detail_live.ex:62
 #: lib/attenuate_web/live/decision_list_live.ex:111
 #, elixir-autogen, elixir-format
 msgid "Date (UTC)"
 msgstr ""
 
-#: lib/attenuate_web/live/decision_detail_live.ex:35
+#: lib/attenuate_web/live/decision_detail_live.ex:40
 #, elixir-autogen, elixir-format
 msgid "Decision not found"
 msgstr ""
 
-#: lib/attenuate_web/live/decision_detail_live.ex:46
+#: lib/attenuate_web/live/decision_detail_live.ex:51
 #: lib/attenuate_web/live/decision_list_live.ex:113
 #, elixir-autogen, elixir-format
 msgid "Denial reason"
@@ -120,7 +120,7 @@ msgstr ""
 msgid "Denied"
 msgstr ""
 
-#: lib/attenuate_web/live/decision_detail_live.ex:122
+#: lib/attenuate_web/live/decision_detail_live.ex:162
 #, elixir-autogen, elixir-format
 msgid "Denied decision"
 msgstr ""
@@ -135,8 +135,8 @@ msgstr ""
 msgid "Expires after its parent"
 msgstr ""
 
-#: lib/attenuate_web/live/decision_detail_live.ex:51
-#: lib/attenuate_web/live/delegation_components.ex:23
+#: lib/attenuate_web/live/decision_detail_live.ex:56
+#: lib/attenuate_web/live/delegation_components.ex:24
 #, elixir-autogen, elixir-format
 msgid "Failed link"
 msgstr ""
@@ -156,7 +156,7 @@ msgstr ""
 msgid "Issuer is not the parent's audience"
 msgstr ""
 
-#: lib/attenuate_web/live/decision_detail_live.ex:63
+#: lib/attenuate_web/live/decision_detail_live.ex:68
 #, elixir-autogen, elixir-format
 msgid "Leaf token id (jti)"
 msgstr ""
@@ -201,12 +201,12 @@ msgstr ""
 msgid "Older"
 msgstr ""
 
-#: lib/attenuate_web/live/decision_detail_live.ex:72
+#: lib/attenuate_web/live/decision_detail_live.ex:77
 #, elixir-autogen, elixir-format
 msgid "Request context"
 msgstr ""
 
-#: lib/attenuate_web/live/decision_detail_live.ex:59
+#: lib/attenuate_web/live/decision_detail_live.ex:64
 #: lib/attenuate_web/live/decision_list_live.ex:114
 #, elixir-autogen, elixir-format
 msgid "Resource"
@@ -282,22 +282,22 @@ msgstr ""
 msgid "Language"
 msgstr ""
 
-#: lib/attenuate_web/live/delegation_components.ex:31
+#: lib/attenuate_web/live/delegation_components.ex:32
 #, elixir-autogen, elixir-format
 msgid "Audience"
 msgstr ""
 
-#: lib/attenuate_web/live/delegation_components.ex:33
+#: lib/attenuate_web/live/delegation_components.ex:34
 #, elixir-autogen, elixir-format
 msgid "Capabilities"
 msgstr ""
 
-#: lib/attenuate_web/live/delegation_components.ex:86
+#: lib/attenuate_web/live/delegation_components.ex:87
 #, elixir-autogen, elixir-format
 msgid "Delegated"
 msgstr ""
 
-#: lib/attenuate_web/live/decision_detail_live.ex:69
+#: lib/attenuate_web/live/decision_detail_live.ex:74
 #, elixir-autogen, elixir-format
 msgid "Delegation chain"
 msgstr ""
@@ -312,42 +312,37 @@ msgstr ""
 msgid "Every link observed in a request, including ones the server denied, such as one that widens its parent."
 msgstr ""
 
-#: lib/attenuate_web/live/delegation_components.ex:51
+#: lib/attenuate_web/live/delegation_components.ex:52
 #, elixir-autogen, elixir-format
 msgid "Expires (UTC)"
 msgstr ""
 
-#: lib/attenuate_web/live/delegation_components.ex:29
+#: lib/attenuate_web/live/delegation_components.ex:30
 #, elixir-autogen, elixir-format
 msgid "Issuer"
 msgstr ""
 
-#: lib/attenuate_web/live/decision_detail_live.ex:90
+#: lib/attenuate_web/live/decision_detail_live.ex:95
 #, elixir-autogen, elixir-format
 msgid "No link of this chain was recorded."
 msgstr ""
 
-#: lib/attenuate_web/live/decision_detail_live.ex:97
-#, elixir-autogen, elixir-format
-msgid "Rebuilt from the links as first observed. Revocations are the current ones, which may be later than the decision."
-msgstr ""
-
-#: lib/attenuate_web/live/delegation_components.ex:93
+#: lib/attenuate_web/live/delegation_components.ex:94
 #, elixir-autogen, elixir-format
 msgid "Revocation unknown"
 msgstr ""
 
-#: lib/attenuate_web/live/delegation_components.ex:88
+#: lib/attenuate_web/live/delegation_components.ex:89
 #, elixir-autogen, elixir-format
 msgid "Revoked"
 msgstr ""
 
-#: lib/attenuate_web/live/delegation_components.ex:91
+#: lib/attenuate_web/live/delegation_components.ex:92
 #, elixir-autogen, elixir-format
 msgid "Revoked by a link above"
 msgstr ""
 
-#: lib/attenuate_web/live/delegation_components.ex:85
+#: lib/attenuate_web/live/delegation_components.ex:86
 #, elixir-autogen, elixir-format
 msgid "Root"
 msgstr ""
@@ -357,12 +352,12 @@ msgstr ""
 msgid "Root token not found"
 msgstr ""
 
-#: lib/attenuate_web/live/decision_detail_live.ex:103
+#: lib/attenuate_web/live/decision_detail_live.ex:114
 #, elixir-autogen, elixir-format
 msgid "Some links of this chain were not recorded, so the failed link is not marked."
 msgstr ""
 
-#: lib/attenuate_web/live/decision_detail_live.ex:83
+#: lib/attenuate_web/live/decision_detail_live.ex:88
 #, elixir-autogen, elixir-format
 msgid "The chain of this decision was not verified, so it is not shown."
 msgstr ""
@@ -372,12 +367,27 @@ msgstr ""
 msgid "There are more links than shown here."
 msgstr ""
 
-#: lib/attenuate_web/live/delegation_components.ex:48
+#: lib/attenuate_web/live/delegation_components.ex:49
 #, elixir-autogen, elixir-format
 msgid "Valid from (UTC)"
 msgstr ""
 
-#: lib/attenuate_web/live/decision_detail_live.ex:110
+#: lib/attenuate_web/live/decision_detail_live.ex:128
 #, elixir-autogen, elixir-format
 msgid "View the full tree"
+msgstr ""
+
+#: lib/attenuate_web/live/decision_detail_live.ex:108
+#, elixir-autogen, elixir-format
+msgid "Revocations are the current ones, which may be later than the decision."
+msgstr ""
+
+#: lib/attenuate_web/live/decision_detail_live.ex:124
+#, elixir-autogen, elixir-format
+msgid "The root token of this chain was not issued here, so it is not shown."
+msgstr ""
+
+#: lib/attenuate_web/live/decision_detail_live.ex:102
+#, elixir-autogen, elixir-format
+msgid "This chain was rebuilt from the observed links and may differ from the one presented."
 msgstr ""

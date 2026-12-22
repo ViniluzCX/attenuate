@@ -11,6 +11,7 @@ defmodule Attenuate.Authorization.AuthorizeRequest do
     |> Steps.LoadTrustedIssuers.call()
     |> Steps.LoadRevokedJtis.call()
     |> Steps.VerifyChain.call()
+    |> Steps.CollectVerifiedChain.call()
     |> Steps.RecordDecision.call()
     |> Steps.RecordDelegationLinks.call()
   end

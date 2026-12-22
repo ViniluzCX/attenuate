@@ -49,6 +49,19 @@ defmodule Attenuate.Tokens.DelegationNode do
     }
   end
 
+  @doc "A delegated link as a decision recorded it, with string keys."
+  @spec from_recorded_link(map()) :: t()
+  def from_recorded_link(link) do
+    %__MODULE__{
+      jti: link["jti"],
+      parent_jti: link["parent_jti"],
+      issuer_did: link["issuer_did"],
+      audience_did: link["audience_did"],
+      capabilities: link["capabilities"],
+      expires_at: link["exp"]
+    }
+  end
+
   @doc """
   Whether `child` can hang from `parent`: only the audience of a link can
   delegate it. A `jti` is chosen by the signer, so another chain may repeat one.
