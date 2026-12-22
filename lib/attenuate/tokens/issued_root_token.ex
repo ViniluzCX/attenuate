@@ -6,6 +6,8 @@ defmodule Attenuate.Tokens.IssuedRootToken do
 
   @primary_key {:jti, :string, autogenerate: false}
 
+  @foreign_key_type :binary_id
+
   schema "issued_root_tokens" do
     belongs_to :issuer, Identity
     belongs_to :audience, Identity

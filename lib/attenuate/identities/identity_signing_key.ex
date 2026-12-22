@@ -2,6 +2,9 @@ defmodule Attenuate.Identities.IdentitySigningKey do
   @moduledoc "An Ed25519 public key of an identity."
   use Ecto.Schema
 
+  @primary_key {:id, :binary_id, autogenerate: false, read_after_writes: true}
+  @foreign_key_type :binary_id
+
   schema "identity_signing_keys" do
     belongs_to :identity, Attenuate.Identities.Identity
 

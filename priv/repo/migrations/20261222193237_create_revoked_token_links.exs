@@ -5,7 +5,8 @@ defmodule Attenuate.Repo.Migrations.CreateRevokedTokenLinks do
     create table(:revoked_token_links, primary_key: false) do
       add :jti, :string, primary_key: true
 
-      add :revoked_by_identity_id, references(:identities, on_delete: :restrict), null: false
+      add :revoked_by_identity_id, references(:identities, type: :uuid, on_delete: :restrict),
+        null: false
 
       add :revocation_reason, :string, null: false
 

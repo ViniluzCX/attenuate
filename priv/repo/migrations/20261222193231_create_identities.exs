@@ -2,7 +2,8 @@ defmodule Attenuate.Repo.Migrations.CreateIdentities do
   use Ecto.Migration
 
   def change do
-    create table(:identities) do
+    create table(:identities, primary_key: false) do
+      add :id, :uuid, primary_key: true, default: fragment("generate_ulid()")
       add :did, :string, null: false
       add :display_name, :string, null: false
       add :identity_type, :string, null: false

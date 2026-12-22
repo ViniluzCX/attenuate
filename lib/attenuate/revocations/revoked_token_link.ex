@@ -6,6 +6,8 @@ defmodule Attenuate.Revocations.RevokedTokenLink do
 
   @primary_key {:jti, :string, autogenerate: false}
 
+  @foreign_key_type :binary_id
+
   schema "revoked_token_links" do
     belongs_to :revoked_by_identity, Attenuate.Identities.Identity
 

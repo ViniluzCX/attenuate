@@ -2,8 +2,9 @@ defmodule Attenuate.Repo.Migrations.CreateIdentitySigningKeys do
   use Ecto.Migration
 
   def change do
-    create table(:identity_signing_keys) do
-      add :identity_id, references(:identities, on_delete: :restrict), null: false
+    create table(:identity_signing_keys, primary_key: false) do
+      add :id, :uuid, primary_key: true, default: fragment("generate_ulid()")
+      add :identity_id, references(:identities, type: :uuid, on_delete: :restrict), null: false
       add :kid, :string, null: false
       add :public_key, :binary, null: false
       add :key_status, :string, null: false, default: "active"

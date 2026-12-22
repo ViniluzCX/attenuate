@@ -2,7 +2,8 @@ defmodule Attenuate.Repo.Migrations.CreateAuthorizationDecisions do
   use Ecto.Migration
 
   def change do
-    create table(:authorization_decisions) do
+    create table(:authorization_decisions, primary_key: false) do
+      add :id, :uuid, primary_key: true, default: fragment("generate_ulid()")
       # SHA-256 of the leaf token, in hex.
       add :chain_hash, :string, null: false
       # Null when the token cannot be read.

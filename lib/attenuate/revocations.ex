@@ -24,7 +24,7 @@ defmodule Attenuate.Revocations do
   Records the revocation in Postgres and caches it until `expires_at` (Unix
   seconds), the `exp` of the link. A failure of the cache does not undo it.
   """
-  @spec revoke_link(String.t(), integer(), String.t(), integer()) ::
+  @spec revoke_link(String.t(), Ecto.UUID.t(), String.t(), integer()) ::
           {:ok, RevokedTokenLink.t()} | {:error, Ecto.Changeset.t()}
   def revoke_link(jti, revoked_by_identity_id, revocation_reason, expires_at) do
     %RevokedTokenLink{

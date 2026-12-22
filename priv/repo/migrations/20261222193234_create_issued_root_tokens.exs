@@ -4,8 +4,8 @@ defmodule Attenuate.Repo.Migrations.CreateIssuedRootTokens do
   def change do
     create table(:issued_root_tokens, primary_key: false) do
       add :jti, :string, primary_key: true
-      add :issuer_id, references(:identities, on_delete: :restrict), null: false
-      add :audience_id, references(:identities, on_delete: :restrict), null: false
+      add :issuer_id, references(:identities, type: :uuid, on_delete: :restrict), null: false
+      add :audience_id, references(:identities, type: :uuid, on_delete: :restrict), null: false
       add :capabilities, :map, null: false
       # Unix seconds, as in the token.
       add :nbf, :bigint, null: false
