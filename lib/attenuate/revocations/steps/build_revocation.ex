@@ -11,24 +11,34 @@ defmodule Attenuate.Revocations.Steps.BuildRevocation do
   @spec call(map()) :: Revocation.t()
   def call(%{"jti" => jti, "revoked_by_did" => did, "revocation_reason" => reason} = params)
       when is_binary(jti) and is_binary(did) and is_binary(reason) do
-    revocation = %Revocation{
-      jti: jti,
-      revoked_by_did: did,
-      revocation_reason: reason,
+    params
+    |> build_revocation_from_params()
+    |> refuse_invalid_revocation()
+  end
+
+  def call(_params), do: Revocation.refuse(%Revocation{}, :invalid_request)
+
+  defp build_revocation_from_params(params) do
+    %Revocation{
+      jti: params["jti"],
+      revoked_by_did: params["revoked_by_did"],
+      revocation_reason: params["revocation_reason"],
       expires_at: params["expires_at"]
     }
+  end
 
+  defp refuse_invalid_revocation(revocation) do
     valid? =
-      link_id?(jti) and Storable.storable?([did, reason]) and
-        String.length(reason) in 1..@max_reason_length and expiry?(revocation.expires_at)
+      link_id?(revocation.jti) and
+        Storable.storable?([revocation.revoked_by_did, revocation.revocation_reason]) and
+        String.length(revocation.revocation_reason) in 1..@max_reason_length and
+        expiry?(revocation.expires_at)
 
     case valid? do
       true -> revocation
       false -> Revocation.refuse(revocation, :invalid_request)
     end
   end
-
-  def call(_params), do: Revocation.refuse(%Revocation{}, :invalid_request)
 
   # 16 bytes in base64url, canonical (section 4 of the spec).
   defp link_id?(jti) do

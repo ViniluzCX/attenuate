@@ -5,10 +5,21 @@ defmodule Attenuate.Authorization.Steps.VerifyChain do
   alias Attenuate.Native
 
   @spec call(Request.t()) :: Request.t()
-  def call(%Request{denial_reason: nil, trusted_root_issuers: nil} = request),
+  def call(%Request{denial_reason: nil} = request) do
+    request
+    |> require_trusted_issuers()
+    |> verify_chain_in_nif()
+  end
+
+  def call(request), do: request
+
+  # `nil` issuers mean they could not be read.
+  defp require_trusted_issuers(%Request{trusted_root_issuers: nil} = request),
     do: Request.deny(request, :trusted_issuers_unavailable)
 
-  def call(%Request{denial_reason: nil} = request) do
+  defp require_trusted_issuers(request), do: request
+
+  defp verify_chain_in_nif(%Request{denial_reason: nil} = request) do
     nif_request = %{
       with: request.requested_resource,
       can: request.requested_action,
@@ -34,5 +45,5 @@ defmodule Attenuate.Authorization.Steps.VerifyChain do
     end
   end
 
-  def call(request), do: request
+  defp verify_chain_in_nif(request), do: request
 end
