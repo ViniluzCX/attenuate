@@ -6,8 +6,6 @@ import Config
 # to provide built-in test partitioning in CI environment.
 # Run `mix help test` for more information.
 config :attenuate, Attenuate.Repo,
-  username: "postgres",
-  password: "postgres",
   hostname: "localhost",
   database: "attenuate_test#{System.get_env("MIX_TEST_PARTITION")}",
   pool: Ecto.Adapters.SQL.Sandbox,
@@ -17,7 +15,6 @@ config :attenuate, Attenuate.Repo,
 # you can enable the server option below.
 config :attenuate, AttenuateWeb.Endpoint,
   http: [ip: {127, 0, 0, 1}, port: 4002],
-  secret_key_base: "gHtkkt/gu0Ka/7ogKgX0Gu33EBlqr6kECKBSLWqsejo9aJNXU+knCl6wImTZYJn7",
   server: false
 
 # In test we don't send emails
