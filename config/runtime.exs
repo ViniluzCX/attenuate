@@ -82,6 +82,26 @@ admin_api_key =
 
 config :attenuate, :admin_api_key, admin_api_key
 
+# The HTTP Basic credentials of the dashboard. A user name cannot hold a ":".
+dashboard_username = System.get_env("DASHBOARD_USERNAME", "")
+
+if dashboard_username == "" or String.contains?(dashboard_username, ":") do
+  raise "DASHBOARD_USERNAME must be set, without \":\""
+end
+
+dashboard_password =
+  case System.get_env("DASHBOARD_PASSWORD", "") do
+    password when byte_size(password) >= 32 ->
+      password
+
+    _ ->
+      raise "DASHBOARD_PASSWORD must be set, with at least 32 characters. Generate one with: openssl rand -hex 32"
+  end
+
+config :attenuate,
+  dashboard_username: dashboard_username,
+  dashboard_password: dashboard_password
+
 # The longest validity (expires_at - not_before) of a root token. 30 days.
 root_token_max_ttl_seconds =
   String.to_integer(System.get_env("ROOT_TOKEN_MAX_TTL_SECONDS", "2592000"))

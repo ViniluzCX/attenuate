@@ -2,6 +2,8 @@ defmodule Attenuate.Authorization.AuthorizationDecision do
   @moduledoc "One decision of the server, kept for audit."
   use Ecto.Schema
 
+  @type t :: %__MODULE__{}
+
   @primary_key {:id, :binary_id, autogenerate: false, read_after_writes: true}
 
   schema "authorization_decisions" do

@@ -9,6 +9,25 @@ defmodule AttenuateWeb.Router do
     plug AttenuateWeb.Plugs.RequireAdminApiKey
   end
 
+  pipeline :dashboard do
+    plug :accepts, ["html"]
+    plug :fetch_session
+    plug AttenuateWeb.Plugs.RequireDashboardBasicAuth
+    plug :fetch_live_flash
+    plug :put_root_layout, html: {AttenuateWeb.DashboardLayout, :root}
+    plug :protect_from_forgery
+    plug :put_secure_browser_headers
+  end
+
+  scope "/dashboard", AttenuateWeb do
+    pipe_through :dashboard
+
+    live_session :dashboard, on_mount: AttenuateWeb.RequireDashboardSession do
+      live "/decisions", DecisionListLive
+      live "/decisions/:id", DecisionDetailLive
+    end
+  end
+
   scope "/api", AttenuateWeb do
     pipe_through :api
 

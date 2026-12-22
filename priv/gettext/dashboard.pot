@@ -1,0 +1,276 @@
+## This file is a PO Template file.
+##
+## "msgid"s here are often extracted from source code.
+## Add new messages manually only if they're dynamic
+## messages that can't be statically extracted.
+##
+## Run "mix gettext.extract" to bring this file up to
+## date. Leave "msgstr"s empty as changing them here has no
+## effect: edit them in PO (.po) files instead.
+#
+msgid ""
+msgstr ""
+
+#: lib/attenuate_web/live/decision_labels.ex:9
+#, elixir-autogen, elixir-format
+msgid "Accepted"
+msgstr ""
+
+#: lib/attenuate_web/live/decision_detail_live.ex:58
+#, elixir-autogen, elixir-format
+msgid "Accepted decision"
+msgstr ""
+
+#: lib/attenuate_web/live/decision_list_live.ex:90
+#, elixir-autogen, elixir-format
+msgid "Accepted only"
+msgstr ""
+
+#: lib/attenuate_web/live/decision_detail_live.ex:45
+#: lib/attenuate_web/live/decision_list_live.ex:115
+#, elixir-autogen, elixir-format
+msgid "Action"
+msgstr ""
+
+#: lib/attenuate_web/live/decision_list_live.ex:88
+#, elixir-autogen, elixir-format
+msgid "All"
+msgstr ""
+
+#: lib/attenuate_web/dashboard_layout.ex:14
+#, elixir-autogen, elixir-format
+msgid "Attenuate dashboard"
+msgstr ""
+
+#: lib/attenuate_web/live/decision_labels.ex:56
+#, elixir-autogen, elixir-format
+msgid "Audit unavailable"
+msgstr ""
+
+#: lib/attenuate_web/live/decision_list_live.ex:85
+#, elixir-autogen, elixir-format
+msgid "Authorization decisions"
+msgstr ""
+
+#: lib/attenuate_web/live/decision_detail_live.ex:64
+#, elixir-autogen, elixir-format
+msgid "Back to decisions"
+msgstr ""
+
+#: lib/attenuate_web/live/decision_labels.ex:42
+#, elixir-autogen, elixir-format
+msgid "Capability not granted"
+msgstr ""
+
+#: lib/attenuate_web/live/decision_labels.ex:25
+#, elixir-autogen, elixir-format
+msgid "Capability widened"
+msgstr ""
+
+#: lib/attenuate_web/live/decision_labels.ex:45
+#, elixir-autogen, elixir-format
+msgid "Caveat field missing"
+msgstr ""
+
+#: lib/attenuate_web/live/decision_labels.ex:48
+#, elixir-autogen, elixir-format
+msgid "Caveat not satisfied"
+msgstr ""
+
+#: lib/attenuate_web/live/decision_labels.ex:26
+#, elixir-autogen, elixir-format
+msgid "Caveat removed"
+msgstr ""
+
+#: lib/attenuate_web/live/decision_labels.ex:27
+#, elixir-autogen, elixir-format
+msgid "Caveat widened"
+msgstr ""
+
+#: lib/attenuate_web/live/decision_detail_live.ex:49
+#, elixir-autogen, elixir-format
+msgid "Chain hash"
+msgstr ""
+
+#: lib/attenuate_web/live/decision_labels.ex:15
+#, elixir-autogen, elixir-format
+msgid "Chain too deep"
+msgstr ""
+
+#: lib/attenuate_web/live/decision_detail_live.ex:41
+#: lib/attenuate_web/live/decision_list_live.ex:111
+#, elixir-autogen, elixir-format
+msgid "Date (UTC)"
+msgstr ""
+
+#: lib/attenuate_web/live/decision_detail_live.ex:19
+#, elixir-autogen, elixir-format
+msgid "Decision not found"
+msgstr ""
+
+#: lib/attenuate_web/live/decision_detail_live.ex:30
+#: lib/attenuate_web/live/decision_list_live.ex:113
+#, elixir-autogen, elixir-format
+msgid "Denial reason"
+msgstr ""
+
+#: lib/attenuate_web/live/decision_labels.ex:10
+#, elixir-autogen, elixir-format
+msgid "Denied"
+msgstr ""
+
+#: lib/attenuate_web/live/decision_detail_live.ex:59
+#, elixir-autogen, elixir-format
+msgid "Denied decision"
+msgstr ""
+
+#: lib/attenuate_web/live/decision_list_live.ex:93
+#, elixir-autogen, elixir-format
+msgid "Denied only"
+msgstr ""
+
+#: lib/attenuate_web/live/decision_labels.ex:30
+#, elixir-autogen, elixir-format
+msgid "Expires after its parent"
+msgstr ""
+
+#: lib/attenuate_web/live/decision_detail_live.ex:35
+#, elixir-autogen, elixir-format
+msgid "Failed link"
+msgstr ""
+
+#: lib/attenuate_web/live/decision_labels.ex:16
+#, elixir-autogen, elixir-format
+msgid "Invalid header"
+msgstr ""
+
+#: lib/attenuate_web/live/decision_labels.ex:17
+#, elixir-autogen, elixir-format
+msgid "Invalid signature"
+msgstr ""
+
+#: lib/attenuate_web/live/decision_labels.ex:23
+#, elixir-autogen, elixir-format
+msgid "Issuer is not the parent's audience"
+msgstr ""
+
+#: lib/attenuate_web/live/decision_detail_live.ex:47
+#, elixir-autogen, elixir-format
+msgid "Leaf token id (jti)"
+msgstr ""
+
+#: lib/attenuate_web/live/decision_labels.ex:68
+#, elixir-autogen, elixir-format
+msgid "Link %{index} (delegated)"
+msgstr ""
+
+#: lib/attenuate_web/live/decision_labels.ex:65
+#, elixir-autogen, elixir-format
+msgid "Link %{index} (root)"
+msgstr ""
+
+#: lib/attenuate_web/live/decision_labels.ex:14
+#, elixir-autogen, elixir-format
+msgid "Malformed caveat"
+msgstr ""
+
+#: lib/attenuate_web/live/decision_labels.ex:12
+#, elixir-autogen, elixir-format
+msgid "Malformed token"
+msgstr ""
+
+#: lib/attenuate_web/live/decision_list_live.ex:139
+#, elixir-autogen, elixir-format
+msgid "Newer"
+msgstr ""
+
+#: lib/attenuate_web/live/decision_list_live.ex:105
+#, elixir-autogen, elixir-format
+msgid "No decisions to show."
+msgstr ""
+
+#: lib/attenuate_web/live/decision_labels.ex:64
+#, elixir-autogen, elixir-format
+msgid "No specific link"
+msgstr ""
+
+#: lib/attenuate_web/live/decision_list_live.ex:146
+#, elixir-autogen, elixir-format
+msgid "Older"
+msgstr ""
+
+#: lib/attenuate_web/live/decision_detail_live.ex:53
+#, elixir-autogen, elixir-format
+msgid "Request context"
+msgstr ""
+
+#: lib/attenuate_web/live/decision_detail_live.ex:43
+#: lib/attenuate_web/live/decision_list_live.ex:114
+#, elixir-autogen, elixir-format
+msgid "Resource"
+msgstr ""
+
+#: lib/attenuate_web/live/decision_list_live.ex:112
+#, elixir-autogen, elixir-format
+msgid "Result"
+msgstr ""
+
+#: lib/attenuate_web/live/decision_labels.ex:51
+#, elixir-autogen, elixir-format
+msgid "Revocation store unavailable"
+msgstr ""
+
+#: lib/attenuate_web/live/decision_list_live.ex:100
+#, elixir-autogen, elixir-format
+msgid "Show the newest"
+msgstr ""
+
+#: lib/attenuate_web/live/decision_list_live.ex:98
+#, elixir-autogen, elixir-format
+msgid "There are new decisions."
+msgstr ""
+
+#: lib/attenuate_web/live/decision_labels.ex:38
+#, elixir-autogen, elixir-format
+msgid "Token expired"
+msgstr ""
+
+#: lib/attenuate_web/live/decision_labels.ex:36
+#, elixir-autogen, elixir-format
+msgid "Token not yet valid"
+msgstr ""
+
+#: lib/attenuate_web/live/decision_labels.ex:39
+#, elixir-autogen, elixir-format
+msgid "Token revoked"
+msgstr ""
+
+#: lib/attenuate_web/live/decision_labels.ex:54
+#, elixir-autogen, elixir-format
+msgid "Trusted issuers unavailable"
+msgstr ""
+
+#: lib/attenuate_web/live/decision_labels.ex:13
+#, elixir-autogen, elixir-format
+msgid "Unknown operator"
+msgstr ""
+
+#: lib/attenuate_web/live/decision_labels.ex:20
+#, elixir-autogen, elixir-format
+msgid "Untrusted root issuer"
+msgstr ""
+
+#: lib/attenuate_web/live/decision_labels.ex:33
+#, elixir-autogen, elixir-format
+msgid "Valid before its parent"
+msgstr ""
+
+#: lib/attenuate_web/live/decision_labels.ex:59
+#, elixir-autogen, elixir-format
+msgid "Verification failed"
+msgstr ""
+
+#: lib/attenuate_web/live/decision_list_live.ex:130
+#, elixir-autogen, elixir-format
+msgid "View"
+msgstr ""

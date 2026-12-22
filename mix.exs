@@ -48,6 +48,10 @@ defmodule Attenuate.MixProject do
       {:postgrex, ">= 0.0.0"},
       {:redix, "~> 1.10"},
       {:phoenix_live_dashboard, "~> 0.8.3"},
+      {:phoenix_live_view, "~> 1.2"},
+      # Required by Phoenix.LiveViewTest.
+      {:lazy_html, "~> 0.1", only: :test},
+      {:gettext, "~> 1.0"},
       {:swoosh, "~> 1.16"},
       {:req, "~> 0.5"},
       {:telemetry_metrics, "~> 1.0"},

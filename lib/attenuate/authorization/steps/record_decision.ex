@@ -25,6 +25,8 @@ defmodule Attenuate.Authorization.Steps.RecordDecision do
       failed_link_index: request.failed_link_index
     })
 
+    Attenuate.Authorization.DecisionBroadcast.announce()
+
     request
   rescue
     error in [DBConnection.ConnectionError, Postgrex.Error] ->
