@@ -10,6 +10,8 @@ defmodule Attenuate.Application do
     children = [
       AttenuateWeb.Telemetry,
       Attenuate.Repo,
+      # Connects in the background: the application starts even with Redis down.
+      {Redix, {Application.fetch_env!(:attenuate, :redis_url), [name: Attenuate.Redis]}},
       {DNSCluster, query: Application.get_env(:attenuate, :dns_cluster_query) || :ignore},
       {Phoenix.PubSub, name: Attenuate.PubSub},
       # Start a worker by calling: Attenuate.Worker.start_link(arg)
