@@ -98,6 +98,12 @@ jobs:
       - name: Dependências
         run: mix deps.get
 
+      # O cache restaura o _build, mas não o priv/native/, onde o Rustler coloca a NIF.
+      # Sem isto, o Mix acha o projeto já compilado, não roda o Rustler e o .so não existe.
+      # mix clean apaga só o build do projeto (não o das dependências) e força a NIF a ser compilada.
+      - name: Limpar o build do projeto
+        run: mix clean
+
       - name: Formatação
         run: mix format --check-formatted
 
