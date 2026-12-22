@@ -1,1 +1,15 @@
 docs/
+/_build/
+/cover/
+/deps/
+/doc/
+/.fetch
+erl_crash.dump
+*.ez
+attenuate-*.tar
+/tmp/
+
+# Rust build output and editor cache
+/target/
+/priv/native/
+.elixir_ls/
