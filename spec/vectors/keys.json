@@ -1,0 +1,69 @@
+{
+  "test_only_warning": "WARNING: these are TEST-ONLY keys. The seeds are public and derived from fixed labels. Never use these keys, nor derive keys the same way, outside the vectors in spec/vectors/. Any system that trusts them is compromised.",
+  "key_derivation": "seed = SHA-256(\"attenuate-test-vector-key:\" + key_label); the Ed25519 pair is generated from the seed; did = \"did:key:z\" + base58btc(0xED 0x01 + public_key); kid = did + \"#\" + the part after \"did:key:\".",
+  "test_keys": [
+    {
+      "key_label": "issuer",
+      "seed_hex": "acd0226f0e2305ef1b0841058dc7be2212861a4c0679f4064d6a1f68ee472ee6",
+      "public_key_hex": "e5cd2075e6e318ede657f111c2ff3fb4482bba2a0d811e4c7d861e17820545fb",
+      "did": "did:key:z6MkuvJpiLCAs6NUZMcEmzJFcyMG7CQRnxm6JkC89Zhdvb3x",
+      "kid": "did:key:z6MkuvJpiLCAs6NUZMcEmzJFcyMG7CQRnxm6JkC89Zhdvb3x#z6MkuvJpiLCAs6NUZMcEmzJFcyMG7CQRnxm6JkC89Zhdvb3x"
+    },
+    {
+      "key_label": "alice",
+      "seed_hex": "72209dc031dd3dc41b95d43f58a18ed0ab4bbbbc30f8dab2695024185bcf7c36",
+      "public_key_hex": "9f8ad81245be7ee4a008146030f2e57bed5a96cd598b27155f2bd55f3680e2e1",
+      "did": "did:key:z6MkqC3fTEMrd4FzSSkgTEBoo2GYjUSTGm3d7aU7ckpUMwNQ",
+      "kid": "did:key:z6MkqC3fTEMrd4FzSSkgTEBoo2GYjUSTGm3d7aU7ckpUMwNQ#z6MkqC3fTEMrd4FzSSkgTEBoo2GYjUSTGm3d7aU7ckpUMwNQ"
+    },
+    {
+      "key_label": "bob",
+      "seed_hex": "f1741b52884aa377d9c068ab7b39d6f14b96fa9169267083f30c75e86bb0adc1",
+      "public_key_hex": "4f35622e88fa1026182846141ce5694d7f4f1f78f37b5b2d5847d4315c81cdac",
+      "did": "did:key:z6MkjnTTzkhJ9LkRfJz4i6iRkMKgEEzH9NGAg1hYXc2qHpvo",
+      "kid": "did:key:z6MkjnTTzkhJ9LkRfJz4i6iRkMKgEEzH9NGAg1hYXc2qHpvo#z6MkjnTTzkhJ9LkRfJz4i6iRkMKgEEzH9NGAg1hYXc2qHpvo"
+    },
+    {
+      "key_label": "carol",
+      "seed_hex": "6534f5f5c15b03f3d208da7c3bc55c6c34ac595339d1e84820a8bf19f1111958",
+      "public_key_hex": "269ab36f45d2a046a404618e4de1382d5e533570cb992f5adb5e40c91950a891",
+      "did": "did:key:z6Mkh3xMck5QjT4d46p5UvRTjE6bi6YXwE3pFmDPQL4krBpC",
+      "kid": "did:key:z6Mkh3xMck5QjT4d46p5UvRTjE6bi6YXwE3pFmDPQL4krBpC#z6Mkh3xMck5QjT4d46p5UvRTjE6bi6YXwE3pFmDPQL4krBpC"
+    },
+    {
+      "key_label": "dave",
+      "seed_hex": "8269c8ab4bfc4514041bfbafc56edf6964b5d697fbf596a75a3bf2e81d8a589c",
+      "public_key_hex": "76b3763eb4eae9b59c7d215066bff87d740c4a778fbe979456bbad4534168c18",
+      "did": "did:key:z6MknScsThx4KSq5jFns1kFQPnUjELJx2sCXywBpGHC6H9N7",
+      "kid": "did:key:z6MknScsThx4KSq5jFns1kFQPnUjELJx2sCXywBpGHC6H9N7#z6MknScsThx4KSq5jFns1kFQPnUjELJx2sCXywBpGHC6H9N7"
+    },
+    {
+      "key_label": "erin",
+      "seed_hex": "271a5c8baf8888a03bb0732423b054376f5f0da03d311c0a65b62926d8e1861c",
+      "public_key_hex": "c5e13b7416c1fe00643a294fbf1a1415933a9d5f1ee754c86b6b8ef1e2e73e80",
+      "did": "did:key:z6MksmhZLxX6QhbJi4nyaugpqM45oxm72q8StjkQm97pbQnK",
+      "kid": "did:key:z6MksmhZLxX6QhbJi4nyaugpqM45oxm72q8StjkQm97pbQnK#z6MksmhZLxX6QhbJi4nyaugpqM45oxm72q8StjkQm97pbQnK"
+    },
+    {
+      "key_label": "frank",
+      "seed_hex": "8d44bbe842c993858e7d567e496b5fdddb26a3efe2d283b873444bdc799ff16a",
+      "public_key_hex": "90ed4411b3dfcfdd8113cee4c7d33b05c308c389599ef8ed537d28e9607c1fe0",
+      "did": "did:key:z6MkpCzbMW1JUccrjWDfBwRGRLKbZZpsfV8DnYRzg93wjuNX",
+      "kid": "did:key:z6MkpCzbMW1JUccrjWDfBwRGRLKbZZpsfV8DnYRzg93wjuNX#z6MkpCzbMW1JUccrjWDfBwRGRLKbZZpsfV8DnYRzg93wjuNX"
+    },
+    {
+      "key_label": "mallory",
+      "seed_hex": "e9f9da371970ea7e4276148fbbdc416f35961bb6aa60ac922f3b7706fadd3c76",
+      "public_key_hex": "22ba9e37d02eb0b095682a4724166c0664802f61e068c8001ae07cceb265770d",
+      "did": "did:key:z6MkgnpxEdLVSWjfsMunKKhG8qbCyV8ZTxMPBcQQMnrsePhW",
+      "kid": "did:key:z6MkgnpxEdLVSWjfsMunKKhG8qbCyV8ZTxMPBcQQMnrsePhW#z6MkgnpxEdLVSWjfsMunKKhG8qbCyV8ZTxMPBcQQMnrsePhW"
+    },
+    {
+      "key_label": "eve",
+      "seed_hex": "6b8bac846492d993d644a7c7c9f8403e6555a27dd0ea7e8e194749e246b149ab",
+      "public_key_hex": "7cb0b4e012619277e17381888ee4c51f51ff02013432e7ba8a49863447876767",
+      "did": "did:key:z6Mknqzt18TUgadVeHA9kTgCYsxL3tTzJDEgiA9CEX3ViJGv",
+      "kid": "did:key:z6Mknqzt18TUgadVeHA9kTgCYsxL3tTzJDEgiA9CEX3ViJGv#z6Mknqzt18TUgadVeHA9kTgCYsxL3tTzJDEgiA9CEX3ViJGv"
+    }
+  ]
+}

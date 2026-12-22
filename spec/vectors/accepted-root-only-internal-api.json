@@ -1,0 +1,20 @@
+{
+  "vector_id": "accepted-root-only-internal-api",
+  "vector_description": "A root token on its own (1 link, empty prf). The can \"*\" covers any requested action.",
+  "example_domain": "internal_api",
+  "verification_time": 1798000000,
+  "trusted_root_issuers": ["did:key:z6MkuvJpiLCAs6NUZMcEmzJFcyMG7CQRnxm6JkC89Zhdvb3x"],
+  "revoked_jtis": [],
+  "token": "eyJhbGciOiJFZERTQSIsInR5cCI6ImNhcCtqd3QiLCJraWQiOiJkaWQ6a2V5Ono2TWt1dkpwaUxDQXM2TlVaTWNFbXpKRmN5TUc3Q1FSbnhtNkprQzg5WmhkdmIzeCN6Nk1rdXZKcGlMQ0FzNk5VWk1jRW16SkZjeU1HN0NRUm54bTZKa0M4OVpoZHZiM3gifQ.eyJpc3MiOiJkaWQ6a2V5Ono2TWt1dkpwaUxDQXM2TlVaTWNFbXpKRmN5TUc3Q1FSbnhtNkprQzg5WmhkdmIzeCIsImF1ZCI6ImRpZDprZXk6ejZNa3FDM2ZURU1yZDRGelNTa2dURUJvbzJHWWpVU1RHbTNkN2FVN2NrcFVNd05RIiwibmJmIjoxNzk3OTk2NDAwLCJleHAiOjE3OTg2MDQ4MDAsImp0aSI6IjBqQnRwRGR6OUg1THhzeU1tT25nZ0EiLCJhdHQiOlt7IndpdGgiOiJodHRwczovL2FwaS5pbnRlcm5hbC5leGFtcGxlL3JlcG9ydHMvIiwiY2FuIjoiKiIsImNhdmVhdHMiOlt7ImZpZWxkIjoidGVuYW50X2lkIiwib3AiOiJlcSIsInZhbHVlIjoidC00MiJ9LHsiZmllbGQiOiJodHRwX21ldGhvZCIsIm9wIjoiaW4iLCJ2YWx1ZSI6WyJHRVQiLCJQT1NUIl19XX1dLCJwcmYiOltdfQ.7Ot0OITtaHzqFasBiMwTRABmAhGLpCNmXyPxVfLM_kYMTDKR21thxyUhAOuX2VOwwGfoKyHOOhVxTDOoUWINDw",
+  "request": {
+    "requested_resource": "https://api.internal.example/reports/monthly",
+    "requested_action": "reports/read",
+    "request_context": {
+      "tenant_id": "t-42",
+      "http_method": "POST"
+    }
+  },
+  "expected_authorization_result": "accepted",
+  "expected_denial_reason": null,
+  "expected_failed_link_index": null
+}
