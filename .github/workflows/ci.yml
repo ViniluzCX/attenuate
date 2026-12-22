@@ -68,7 +68,6 @@ jobs:
 
     env:
       MIX_ENV: test
-      # Credenciais só do Postgres descartável do CI; não são segredos.
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
 
@@ -80,7 +79,6 @@ jobs:
           otp-version: "28"
           elixir-version: "1.20"
 
-      # A NIF é compilada pelo Rustler durante o mix compile.
       - uses: dtolnay/rust-toolchain@stable
 
       - uses: Swatinem/rust-cache@v2
@@ -120,8 +118,6 @@ jobs:
           otp-version: "28"
           elixir-version: "1.20"
 
-      # O gerador é determinístico: regerar não pode mudar nenhum arquivo.
-      # Se falhar, alguém editou um vetor à mão ou mudou o gerador sem regerar.
       - name: Regerar vetores
         run: elixir spec/tools/generate_vectors.exs
 
