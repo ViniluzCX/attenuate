@@ -18,10 +18,12 @@ defmodule AttenuateWeb.Plugs.RequireAdminApiKey do
   @impl Plug
   def call(conn, _options) do
     conn
-    |> get_req_header("authorization")
+    |> read_authorization_header()
     |> admin_api_key?()
     |> let_through_or_refuse(conn)
   end
+
+  defp read_authorization_header(conn), do: get_req_header(conn, "authorization")
 
   defp admin_api_key?(["Bearer " <> key]),
     do: Plug.Crypto.secure_compare(key, Application.fetch_env!(:attenuate, :admin_api_key))

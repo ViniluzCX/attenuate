@@ -14,25 +14,37 @@ defmodule AttenuateWeb.DecisionListLive do
   @filter_params ["result", "older_than", "newer_than"]
 
   @impl true
-  def mount(_params, _session, socket) do
-    if connected?(socket), do: Authorization.subscribe_to_decisions()
-
-    {:ok, assign(socket, cooling_down?: false, reload_pending?: false)}
-  end
+  def mount(_params, _session, socket),
+    do: {:ok, socket |> subscribe_when_connected() |> assign_no_cooldown()}
 
   @impl true
   def handle_params(params, _uri, socket) do
-    socket = assign(socket, params: Map.take(params, @filter_params), new_decisions?: false)
-
-    {:noreply, socket |> load_page() |> leave_the_last_newer_page()}
+    {:noreply,
+     socket |> assign_filter_params(params) |> load_page() |> leave_the_last_newer_page()}
   end
 
   @impl true
   def handle_info(:authorization_decision_recorded, socket),
-    do: {:noreply, show_new_decision(socket, first_page?(socket.assigns.params))}
+    do: {:noreply, show_new_decision(socket)}
 
   def handle_info(:cooldown_over, socket),
-    do: {:noreply, reload_if_pending(assign(socket, cooling_down?: false))}
+    do: {:noreply, socket |> end_cooldown() |> reload_if_pending()}
+
+  defp subscribe_when_connected(socket) do
+    if connected?(socket), do: Authorization.subscribe_to_decisions()
+    socket
+  end
+
+  defp assign_no_cooldown(socket),
+    do: assign(socket, cooling_down?: false, reload_pending?: false)
+
+  defp assign_filter_params(socket, params),
+    do: assign(socket, params: Map.take(params, @filter_params), new_decisions?: false)
+
+  defp end_cooldown(socket), do: assign(socket, cooling_down?: false)
+
+  defp show_new_decision(socket),
+    do: show_new_decision(socket, first_page?(socket.assigns.params))
 
   defp show_new_decision(socket, false), do: assign(socket, new_decisions?: true)
 
@@ -41,8 +53,8 @@ defmodule AttenuateWeb.DecisionListLive do
 
   defp show_new_decision(socket, true), do: reload_and_cool_down(socket)
 
-  defp reload_if_pending(%{assigns: %{reload_pending?: true, params: params}} = socket),
-    do: show_new_decision(assign(socket, reload_pending?: false), first_page?(params))
+  defp reload_if_pending(%{assigns: %{reload_pending?: true}} = socket),
+    do: show_new_decision(assign(socket, reload_pending?: false))
 
   defp reload_if_pending(socket), do: socket
 

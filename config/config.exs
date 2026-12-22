@@ -39,6 +39,10 @@ config :logger, :default_formatter,
   format: "$time $metadata[$level] $message\n",
   metadata: [:request_id]
 
+# Params whose key contains one of these are logged as "[FILTERED]". Setting the
+# list replaces Phoenix's default, hence "password".
+config :phoenix, :filter_parameters, ["password", "token"]
+
 # Use Jason for JSON parsing in Phoenix
 config :phoenix, :json_library, Jason
 
