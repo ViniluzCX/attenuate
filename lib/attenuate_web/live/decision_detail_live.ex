@@ -6,32 +6,15 @@ defmodule AttenuateWeb.DecisionDetailLive do
   import AttenuateWeb.DecisionLabels
   import AttenuateWeb.DelegationComponents
 
-  alias Attenuate.{Authorization, Tokens}
+  alias Attenuate.Authorization
 
   # A decision never changes, so there is nothing to subscribe to.
   @impl true
-  def mount(%{"id" => id}, _session, socket) do
-    decision = Authorization.decision(id)
+  def mount(%{"id" => id}, _session, socket),
+    do: {:ok, assign_decision_with_chain(socket, Authorization.decision(id))}
 
-    {:ok, assign(socket, decision: decision, chain: load_chain(decision))}
-  end
-
-  # `nil` when the chain cannot be shown: the `jti` of a token that was not
-  # authenticated says nothing about which links it holds.
-  defp load_chain(nil), do: nil
-
-  defp load_chain(%{verified_chain: [_ | _] = verified_chain}),
-    do: Tokens.recorded_delegation_chain(verified_chain)
-
-  # Decisions recorded before the chain was kept.
-  defp load_chain(%{leaf_jti: nil}), do: nil
-
-  defp load_chain(decision) do
-    case Authorization.chain_authenticated?(decision) do
-      true -> Tokens.delegation_chain(decision.leaf_jti)
-      false -> nil
-    end
-  end
+  defp assign_decision_with_chain(socket, decision),
+    do: assign(socket, decision: decision, chain: Authorization.decision_chain(decision))
 
   @impl true
   def render(%{decision: nil} = assigns) do

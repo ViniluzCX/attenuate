@@ -21,4 +21,11 @@ defmodule AttenuateWeb.DashboardLocale do
   end
 
   def put(_locale), do: :ok
+
+  @doc "Keeps the chosen language in the session. Unknown values are ignored."
+  @spec store_in_session(Plug.Conn.t(), term()) :: Plug.Conn.t()
+  def store_in_session(conn, locale) when locale in @locales,
+    do: Plug.Conn.put_session(conn, session_key(), locale)
+
+  def store_in_session(conn, _locale), do: conn
 end
