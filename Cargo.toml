@@ -6,6 +6,7 @@ members = ["cli", "crates/attenuate_core", "native/attenuate_nif"]
 version = "0.1.0"
 edition = "2024"
 publish = false
+license = "MIT"
 
 # Verification code must not panic: every failure is a value.
 [workspace.lints.clippy]

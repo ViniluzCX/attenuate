@@ -336,4 +336,4 @@ The setup above is for development and speaks plain HTTP. In development, Phoeni
 
 ## License
 
-To be defined.
+[MIT](LICENSE)
