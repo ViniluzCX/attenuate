@@ -18,9 +18,10 @@ defmodule Attenuate.Authorization do
   """
 
   alias Attenuate.Authorization.{AuthorizationDecision, AuthorizeRequest, Request}
-  alias Attenuate.Authorization.ChainAuthenticated
+  alias Attenuate.Authorization.{ChainAuthenticated, LoadDecisionChain}
   alias Attenuate.Authorization.{DecisionBroadcast, DecisionPage, ListAuthorizationDecisions}
   alias Attenuate.Authorization.Queries.AuthorizationDecisionById
+  alias Attenuate.Tokens.DelegationChain
 
   @doc """
   Runs the pipeline over `params`, a map with string keys: `"token"`,
@@ -40,6 +41,10 @@ defmodule Attenuate.Authorization do
   @doc "Whether the chain of a decision passed authentication."
   @spec chain_authenticated?(AuthorizationDecision.t()) :: boolean()
   defdelegate chain_authenticated?(decision), to: ChainAuthenticated, as: :call
+
+  @doc "The delegation chain of a decision, or `nil` when it cannot be shown."
+  @spec decision_chain(AuthorizationDecision.t() | nil) :: DelegationChain.t() | nil
+  defdelegate decision_chain(decision), to: LoadDecisionChain, as: :call
 
   @doc "Sends the caller a message for each decision recorded from now on."
   @spec subscribe_to_decisions() :: :ok | {:error, term()}

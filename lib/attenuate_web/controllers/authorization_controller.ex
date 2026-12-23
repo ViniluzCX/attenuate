@@ -3,21 +3,14 @@ defmodule AttenuateWeb.AuthorizationController do
 
   alias Attenuate.Authorization
 
+  plug AttenuateWeb.Plugs.PutBearerTokenInParams
+
   @unavailable [:revocation_store_unavailable, :trusted_issuers_unavailable, :audit_unavailable]
 
   def verify(conn, params) do
     params
-    |> Map.put("token", bearer_token(conn))
     |> Authorization.authorize_request()
     |> respond(conn)
-  end
-
-  # Without the header the token is empty, which verification denies.
-  defp bearer_token(conn) do
-    case get_req_header(conn, "authorization") do
-      ["Bearer " <> token] -> token
-      _ -> ""
-    end
   end
 
   defp respond(%{authorization_result: :accepted} = request, conn) do
